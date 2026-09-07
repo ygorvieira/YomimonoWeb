@@ -37,11 +37,10 @@ public record CreateBookDto(
     string? CoverUrl,
     string? ReadingStatus,
     bool IsLiked,
-    Guid?[]? OrganizerIds,
+    Guid[]? OrganizerIds,
     bool IsTradePaperback = false,
     BookEditionDto[]? Editions = null,
-    bool IsDigital = false,
-    bool HasOrganizers = false
+    bool IsDigital = false
 );
 
 public record UpdateBookDto(
@@ -55,7 +54,7 @@ public record UpdateBookDto(
     string? CoverUrl,
     string? ReadingStatus,
     bool? IsLiked,
-    Guid?[]? OrganizerIds,
+    Guid[]? OrganizerIds,
     bool? IsTradePaperback = null,
     BookEditionDto[]? Editions = null,
     bool? IsDigital = null
