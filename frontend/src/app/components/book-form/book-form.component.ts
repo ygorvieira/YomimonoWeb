@@ -37,6 +37,7 @@ export class BookFormComponent implements OnInit {
     readingStatus: null,
     isLiked: false,
     organizerIds: [],
+    hasOrganizers: false,,
     isTradePaperback: false,
     editions: [],
     isDigital: false
