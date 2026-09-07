@@ -37,7 +37,6 @@ export class BookFormComponent implements OnInit {
     readingStatus: null,
     isLiked: false,
     organizerIds: [],
-    hasOrganizers: false,,
     isTradePaperback: false,
     editions: [],
     isDigital: false
@@ -111,6 +110,7 @@ export class BookFormComponent implements OnInit {
 
   authorDropdownOpen = false;
   organizerDropdownOpen = false;
+  hasOrganizers = false;
   genreDropdownOpen = false;
   authorSearchTerm = '';
   organizerSearchTerm = '';

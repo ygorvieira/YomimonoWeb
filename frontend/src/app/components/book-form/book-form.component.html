@@ -8,12 +8,12 @@
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
   <form *ngIf="!loading" (ngSubmit)="onSubmit()" class="book-form">
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="title">Título *</label>
       <input id="title" name="title" [(ngModel)]="model.title" required />
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>Autor(es) *</label>
       <div class="author-tags" *ngIf="model.authorIds.length > 0">
         <span class="author-tag" *ngFor="let author of selectedAuthors">
@@ -45,13 +45,13 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>
-        <input type="checkbox" [(ngModel)]="model.hasOrganizers" name="hasOrganizers" />
-        Organizadores
+        <input type="checkbox" [(ngModel)]="hasOrganizers" name="hasOrganizers" />
+        Esse livro terá organizadores
       </label>
     </div>
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group" *ngIf="hasOrganizers">
       <label>Organizador(es)</label>
       <div class="organizer-tags" *ngIf="(model.organizerIds ?? []).length > 0">
         <span class="organizer-tag" *ngFor="let org of selectedOrganizers">
@@ -79,7 +79,7 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>
         <input type="checkbox" [(ngModel)]="model.isTradePaperback" name="isTradePaperback" />
         Encadernado (Trade Paperback)
@@ -101,19 +101,19 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>
         <input type="checkbox" [(ngModel)]="model.isDigital" name="isDigital" />
         Livro Digital
       </label>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="publisher">Editora *</label>
       <input id="publisher" name="publisher" [(ngModel)]="model.publisher" required />
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>Gênero(s) *</label>
       <div class="genre-tags" *ngIf="model.genreIds.length > 0">
         <span class="genre-tag" *ngFor="let genre of selectedGenres">
@@ -141,17 +141,17 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="publicationYear">Ano de Publicação *</label>
       <input id="publicationYear" name="publicationYear" type="number" [(ngModel)]="model.publicationYear" required />
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="pageCount">Número de Páginas (opcional)</label>
       <input id="pageCount" name="pageCount" type="number" [(ngModel)]="model.pageCount" [disabled]="model.isDigital === true" />
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="readingStatus">Status de Leitura</label>
       <select id="readingStatus" name="readingStatus" [(ngModel)]="model.readingStatus">
         <option [ngValue]="null">--</option>
@@ -163,19 +163,19 @@
       </select>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label>
         <input type="checkbox" [(ngModel)]="model.isLiked" name="isLiked" />
         Gostei
       </label>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="description">Descrição</label>
       <textarea id="description" name="description" [(ngModel)]="model.description" rows="4"></textarea>
     </div>
 
-    <div class="form-group" *ngIf="model.hasOrganizers">
+    <div class="form-group">
       <label for="coverUrl">URL da Capa</label>
       <input id="coverUrl" name="coverUrl" [(ngModel)]="model.coverUrl" />
     </div>
