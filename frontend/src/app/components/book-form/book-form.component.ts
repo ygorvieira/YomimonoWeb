@@ -96,6 +96,7 @@ export class BookFormComponent implements OnInit {
             editions: book.editions,
             isDigital: book.isDigital
           };
+          this.hasOrganizers = (book.organizerIds?.length ?? 0) > 0;
         } else {
           this.errorMessage = result.messages?.join(', ') || 'Livro não encontrado.';
         }
@@ -110,6 +111,7 @@ export class BookFormComponent implements OnInit {
 
   authorDropdownOpen = false;
   organizerDropdownOpen = false;
+  hasOrganizers = false;
   genreDropdownOpen = false;
   authorSearchTerm = '';
   organizerSearchTerm = '';

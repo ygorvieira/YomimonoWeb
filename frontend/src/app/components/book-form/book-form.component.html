@@ -46,6 +46,12 @@
     </div>
 
     <div class="form-group">
+      <label>
+        <input type="checkbox" [(ngModel)]="hasOrganizers" name="hasOrganizers" />
+        Esse livro terá organizadores
+      </label>
+    </div>
+    <div class="form-group" *ngIf="hasOrganizers">
       <label>Organizador(es)</label>
       <div class="organizer-tags" *ngIf="(model.organizerIds ?? []).length > 0">
         <span class="organizer-tag" *ngFor="let org of selectedOrganizers">
