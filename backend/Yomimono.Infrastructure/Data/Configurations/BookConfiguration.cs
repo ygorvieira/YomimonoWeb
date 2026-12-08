@@ -41,6 +41,13 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
         builder.Property(b => b.IsDigital)
             .HasDefaultValue(false);
 
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(b => b.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(b => b.UserId);
+
         builder.HasMany(b => b.BookAuthors)
             .WithOne(ba => ba.Book)
             .HasForeignKey(ba => ba.BookId);

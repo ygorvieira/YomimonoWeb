@@ -6,6 +6,8 @@ namespace Yomimono.Api.Tests.Integration;
 
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
+    public const string AdminEmail = "admin@yomimono.test";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration((context, config) =>
@@ -14,7 +16,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
             {
                 ["ConnectionStrings:DefaultConnection"] =
                     "Host=localhost;Port=5433;Database=yomimono_test;Username=yomimono;Password=yomimono",
-                ["ResetDatabase"] = "true"
+                ["ResetDatabase"] = "true",
+                ["Admin:Email"] = AdminEmail
             });
         });
     }

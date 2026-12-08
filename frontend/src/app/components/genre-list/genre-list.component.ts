@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GenreService } from '../../services/genre.service';
+import { AuthService } from '../../services/auth.service';
 import { Genre } from '../../models/genre.model';
 
 @Component({
@@ -17,7 +18,11 @@ export class GenreListComponent implements OnInit {
   errorMessage = '';
   searchTerm = '';
 
-  constructor(private genreService: GenreService) {}
+  isAdmin = false;
+
+  constructor(private genreService: GenreService, private authService: AuthService) {
+    this.isAdmin = this.authService.isAdmin();
+  }
 
   ngOnInit(): void { this.loadGenres(); }
 

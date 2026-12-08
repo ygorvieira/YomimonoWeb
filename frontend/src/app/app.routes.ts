@@ -10,6 +10,7 @@ import { AuthorFormComponent } from './components/author-form/author-form.compon
 import { GenreListComponent } from './components/genre-list/genre-list.component';
 import { GenreFormComponent } from './components/genre-form/genre-form.component';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/books', pathMatch: 'full' },
@@ -20,10 +21,10 @@ export const routes: Routes = [
   { path: 'books/:id', component: BookDetailComponent, canActivate: [authGuard] },
   { path: 'books/:id/edit', component: BookFormComponent, canActivate: [authGuard] },
   { path: 'authors', component: AuthorListComponent, canActivate: [authGuard] },
-  { path: 'authors/new', component: AuthorFormComponent, canActivate: [authGuard] },
-  { path: 'authors/:id/edit', component: AuthorFormComponent, canActivate: [authGuard] },
+  { path: 'authors/new', component: AuthorFormComponent, canActivate: [adminGuard] },
+  { path: 'authors/:id/edit', component: AuthorFormComponent, canActivate: [adminGuard] },
   { path: 'genres', component: GenreListComponent, canActivate: [authGuard] },
-  { path: 'genres/new', component: GenreFormComponent, canActivate: [authGuard] },
-  { path: 'genres/:id/edit', component: GenreFormComponent, canActivate: [authGuard] },
+  { path: 'genres/new', component: GenreFormComponent, canActivate: [adminGuard] },
+  { path: 'genres/:id/edit', component: GenreFormComponent, canActivate: [adminGuard] },
   { path: 'reports', component: ReportComponent, canActivate: [authGuard] }
 ];

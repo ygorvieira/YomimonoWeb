@@ -10,7 +10,7 @@ public class DeleteBookCommandHandler(IBookRepository repository)
 {
     public async Task<Result<bool>> Handle(DeleteBookCommand request, CancellationToken cancellationToken)
     {
-        var book = await repository.GetByIdAsync(request.Id, cancellationToken);
+        var book = await repository.GetByIdAsync(request.Id, request.UserId, cancellationToken);
         if (book is null)
             return Result<bool>.NotFound("Livro não encontrado.");
 

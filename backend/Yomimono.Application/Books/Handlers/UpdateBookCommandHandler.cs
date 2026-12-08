@@ -17,7 +17,7 @@ public class UpdateBookCommandHandler(
 {
     public async Task<Result<BookDto>> Handle(UpdateBookCommand request, CancellationToken cancellationToken)
     {
-        var book = await bookRepository.GetByIdAsync(request.Id, cancellationToken);
+        var book = await bookRepository.GetByIdAsync(request.Id, request.UserId, cancellationToken);
         if (book is null)
             return Result<BookDto>.NotFound("Livro não encontrado.");
 

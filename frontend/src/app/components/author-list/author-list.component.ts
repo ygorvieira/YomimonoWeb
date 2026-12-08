@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthorService } from '../../services/author.service';
+import { AuthService } from '../../services/auth.service';
 import { Author } from '../../models/author.model';
 
 @Component({
@@ -17,7 +18,11 @@ export class AuthorListComponent implements OnInit {
   errorMessage = '';
   searchTerm = '';
 
-  constructor(private authorService: AuthorService, private router: Router) {}
+  isAdmin = false;
+
+  constructor(private authorService: AuthorService, private router: Router, private authService: AuthService) {
+    this.isAdmin = this.authService.isAdmin();
+  }
 
   ngOnInit(): void { this.loadAuthors(); }
 

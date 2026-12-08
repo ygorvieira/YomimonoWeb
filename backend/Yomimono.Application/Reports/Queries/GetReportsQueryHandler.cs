@@ -10,7 +10,7 @@ public class GetReportsQueryHandler(IBookRepository repository)
 {
     public async Task<Result<ReportDto>> Handle(GetReportsQuery request, CancellationToken cancellationToken)
     {
-        var books = await repository.GetAllForReportsAsync(cancellationToken);
+        var books = await repository.GetAllForReportsAsync(request.UserId, cancellationToken);
         var bookList = books.ToList();
 
         var totalBooks = bookList.Count;

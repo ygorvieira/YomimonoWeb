@@ -12,6 +12,7 @@ namespace Yomimono.Api.Tests.Handlers;
 
 public class CreateBookCommandHandlerTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
     private readonly Mock<IBookRepository> _bookRepositoryMock;
     private readonly Mock<IAuthorRepository> _authorRepositoryMock;
     private readonly Mock<IGenreRepository> _genreRepositoryMock;
@@ -44,7 +45,7 @@ public class CreateBookCommandHandlerTests
         _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(author);
 
-        var result = await _handler.Handle(new CreateBookCommand(dto), CancellationToken.None);
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.ShouldNotBeNull();
@@ -62,7 +63,7 @@ public class CreateBookCommandHandlerTests
         _genreRepositoryMock.Setup(r => r.GetByIdAsync(_genreId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Genre?)null);
 
-        var result = await _handler.Handle(new CreateBookCommand(dto), CancellationToken.None);
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeFalse();
     }
@@ -82,7 +83,7 @@ public class CreateBookCommandHandlerTests
         _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(author);
 
-        var result = await _handler.Handle(new CreateBookCommand(dto), CancellationToken.None);
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.ShouldNotBeNull();
@@ -105,7 +106,7 @@ public class CreateBookCommandHandlerTests
         _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(author);
 
-        var result = await _handler.Handle(new CreateBookCommand(dto), CancellationToken.None);
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.IsDigital.ShouldBeTrue();
@@ -127,10 +128,51 @@ public class CreateBookCommandHandlerTests
         _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(author);
 
-        var result = await _handler.Handle(new CreateBookCommand(dto), CancellationToken.None);
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.IsTradePaperback.ShouldBeTrue();
         result.Data.Editions.ShouldBe([new("1ª Edição", 1)]);
+    }
+
+    [Fact]
+    public async Task Handle_ShouldAssignBookToRequestingUser()
+    {
+        var dto = new CreateBookDto(
+            "Dom Casmurro", [_authorId],
+            1899, "Editora Garnier", [_genreId], null, 256, null, null, false, null
+        );
+
+        var (author, _) = Author.Create("Machado de Assis");
+        _genreRepositoryMock.Setup(r => r.GetByIdAsync(_genreId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Genre.Create("Romance"));
+        _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(author);
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        _bookRepositoryMock.Verify(r => r.AddAsync(
+            It.Is<Book>(b => b.UserId == UserId), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_EmptyUserId_ShouldReturnInvalidResult()
+    {
+        var dto = new CreateBookDto(
+            "Dom Casmurro", [_authorId],
+            1899, "Editora Garnier", [_genreId], null, 256, null, null, false, null
+        );
+
+        var (author, _) = Author.Create("Machado de Assis");
+        _genreRepositoryMock.Setup(r => r.GetByIdAsync(_genreId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Genre.Create("Romance"));
+        _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(author);
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, Guid.Empty), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        _bookRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Book>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

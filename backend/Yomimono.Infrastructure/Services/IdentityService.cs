@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Yomimono.Application.Auth.DTOs;
 using Yomimono.Application.Common;
+using Yomimono.Domain.Common;
 using Yomimono.Domain.Entities;
 using Yomimono.Infrastructure.Data;
 
@@ -11,6 +12,7 @@ public class IdentityService(
     UserManager<User> userManager,
     SignInManager<User> signInManager,
     TokenService tokenService,
+    AdminService adminService,
     AppDbContext dbContext)
     : IIdentityService
 {
@@ -36,8 +38,9 @@ public class IdentityService(
             return Result<AuthResponse>.Failure(string.Join(" ", errors));
         }
 
-        var accessToken = tokenService.GenerateToken(user);
-        var response = await CreateAuthResponseWithRefreshTokenAsync(user, accessToken, cancellationToken);
+        await adminService.PromoteIfAdminAsync(user, cancellationToken);
+
+        var response = await CreateAuthResponseWithRefreshTokenAsync(user, cancellationToken);
 
         return Result<AuthResponse>.Created(response, "Usuário cadastrado com sucesso.");
     }
@@ -52,8 +55,7 @@ public class IdentityService(
         if (!result.Succeeded)
             return Result<AuthResponse>.Failure("Email ou senha inválidos.");
 
-        var accessToken = tokenService.GenerateToken(user);
-        var response = await CreateAuthResponseWithRefreshTokenAsync(user, accessToken, cancellationToken);
+        var response = await CreateAuthResponseWithRefreshTokenAsync(user, cancellationToken);
 
         return Result<AuthResponse>.Success(response, "Login realizado com sucesso.");
     }
@@ -73,8 +75,7 @@ public class IdentityService(
 
         storedToken.RevokedAt = DateTime.UtcNow;
 
-        var accessToken = tokenService.GenerateToken(user);
-        var response = await CreateAuthResponseWithRefreshTokenAsync(user, accessToken, cancellationToken);
+        var response = await CreateAuthResponseWithRefreshTokenAsync(user, cancellationToken);
 
         return Result<AuthResponse>.Success(response, "Token renovado com sucesso.");
     }
@@ -95,8 +96,11 @@ public class IdentityService(
     }
 
     private async Task<AuthResponse> CreateAuthResponseWithRefreshTokenAsync(
-        User user, string accessToken, CancellationToken cancellationToken)
+        User user, CancellationToken cancellationToken)
     {
+        var roles = await userManager.GetRolesAsync(user);
+        var accessToken = tokenService.GenerateToken(user, roles);
+
         var rawToken = tokenService.GenerateRefreshToken();
         var tokenHash = tokenService.HashToken(rawToken);
 
@@ -112,6 +116,6 @@ public class IdentityService(
         dbContext.RefreshTokens.Add(refreshToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new AuthResponse(accessToken, rawToken, user.Email!, user.UserName!);
+        return new AuthResponse(accessToken, rawToken, user.Email!, user.UserName!, roles.Contains(Roles.Admin));
     }
 }

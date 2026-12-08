@@ -4,4 +4,4 @@ using Yomimono.Application.Reports.DTOs;
 
 namespace Yomimono.Application.Reports.Queries;
 
-public record GetReportsQuery : IRequest<Result<ReportDto>>;
+public record GetReportsQuery(Guid UserId) : IRequest<Result<ReportDto>>;

@@ -5,6 +5,7 @@ using Yomimono.Application.Common;
 namespace Yomimono.Application.Books.Queries;
 
 public record GetAllBooksQuery(
+    Guid UserId,
     Guid? GenreId = null,
     Guid? AuthorId = null,
     string? ReadingStatus = null,

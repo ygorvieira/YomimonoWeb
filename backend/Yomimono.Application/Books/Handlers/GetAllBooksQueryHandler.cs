@@ -11,7 +11,7 @@ public class GetAllBooksQueryHandler(IBookRepository repository)
 {
     public async Task<Result<PagedResult<BookDto>>> Handle(GetAllBooksQuery request, CancellationToken cancellationToken)
     {
-        var pagedBooks = await repository.GetAllPagedAsync(request.GenreId, request.AuthorId, request.ReadingStatus, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
+        var pagedBooks = await repository.GetAllPagedAsync(request.UserId, request.GenreId, request.AuthorId, request.ReadingStatus, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
 
         var dtos = pagedBooks.Items.Select(MapToDto).ToList();
 

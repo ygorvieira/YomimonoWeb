@@ -44,6 +44,7 @@ public class CreateBookCommandHandler(
         }
 
         var (book, error) = Book.Create(
+            request.UserId,
             request.Book.Title, authorIds,
             request.Book.PublicationYear, request.Book.Publisher,
             genreIds, request.Book.PageCount,

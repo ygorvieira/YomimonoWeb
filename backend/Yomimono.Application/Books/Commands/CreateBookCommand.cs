@@ -4,4 +4,4 @@ using Yomimono.Application.Common;
 
 namespace Yomimono.Application.Books.Commands;
 
-public record CreateBookCommand(CreateBookDto Book) : IRequest<Result<BookDto>>;
+public record CreateBookCommand(CreateBookDto Book, Guid UserId) : IRequest<Result<BookDto>>;

@@ -102,4 +102,39 @@ describe('AuthService', () => {
       statusCode: 200
     });
   });
+
+  it('should store isAdmin flag on login', () => {
+    service.login({ email: 'admin@test.com', password: '123456' }).subscribe(() => {
+      expect(service.isAdmin()).toBeTrue();
+    });
+
+    httpMock.expectOne(`/api/auth/login`).flush({
+      valid: true,
+      data: { accessToken: 'jwt', refreshToken: 'rt', email: 'admin@test.com', userName: 'admin', isAdmin: true },
+      messages: [],
+      statusCode: 200
+    });
+  });
+
+  it('should not be admin when response says isAdmin false', () => {
+    service.login({ email: 'user@test.com', password: '123456' }).subscribe(() => {
+      expect(service.isAdmin()).toBeFalse();
+    });
+
+    httpMock.expectOne(`/api/auth/login`).flush({
+      valid: true,
+      data: { accessToken: 'jwt', refreshToken: 'rt', email: 'user@test.com', userName: 'user', isAdmin: false },
+      messages: [],
+      statusCode: 200
+    });
+  });
+
+  it('should clear isAdmin flag on logout', () => {
+    localStorage.setItem('accessToken', 'jwt');
+    localStorage.setItem('isAdmin', 'true');
+
+    service.logout();
+
+    expect(service.isAdmin()).toBeFalse();
+  });
 });

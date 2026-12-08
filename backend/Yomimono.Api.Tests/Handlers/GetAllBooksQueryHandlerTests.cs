@@ -10,6 +10,7 @@ namespace Yomimono.Api.Tests.Handlers;
 
 public class GetAllBooksQueryHandlerTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
     private readonly Mock<IBookRepository> _repositoryMock;
     private readonly GetAllBooksQueryHandler _handler;
 
@@ -26,7 +27,7 @@ public class GetAllBooksQueryHandlerTests
         var genreId = Guid.NewGuid();
         var genre = Genre.Create("Ficção");
 
-        var (book, _) = Book.Create(title, [authorRef.Id], 2000, "Pub", [genreId], 100, null, null, null, false);
+        var (book, _) = Book.Create(UserId, title, [authorRef.Id], 2000, "Pub", [genreId], 100, null, null, null, false);
         book!.Genres.Add(new BookGenre(book.Id, genreId));
 
         foreach (var ba in book.BookAuthors)
@@ -45,10 +46,10 @@ public class GetAllBooksQueryHandlerTests
 
         var books = new List<Book> { book1, book2 };
 
-        _repositoryMock.Setup(r => r.GetAllPagedAsync(null, null, null, null, 1, 50, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, null, null, null, null, 1, 50, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<Book>(books, 2, 1, 50, 1, false, false));
 
-        var result = await _handler.Handle(new GetAllBooksQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllBooksQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.ShouldNotBeNull();
@@ -73,10 +74,10 @@ public class GetAllBooksQueryHandlerTests
 
         var page1Books = allBooks.Take(2).ToList();
 
-        _repositoryMock.Setup(r => r.GetAllPagedAsync(null, null, null, null, 1, 2, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, null, null, null, null, 1, 2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<Book>(page1Books, 3, 1, 2, 2, true, false));
 
-        var result = await _handler.Handle(new GetAllBooksQuery(PageNumber: 1, PageSize: 2), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllBooksQuery(UserId, PageNumber: 1, PageSize: 2), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.Items.Count.ShouldBe(2);
@@ -98,10 +99,10 @@ public class GetAllBooksQueryHandlerTests
 
         var lastPageBooks = allBooks.Skip(2).Take(2).ToList();
 
-        _repositoryMock.Setup(r => r.GetAllPagedAsync(null, null, null, null, 2, 2, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, null, null, null, null, 2, 2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<Book>(lastPageBooks, 3, 2, 2, 2, false, true));
 
-        var result = await _handler.Handle(new GetAllBooksQuery(PageNumber: 2, PageSize: 2), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllBooksQuery(UserId, PageNumber: 2, PageSize: 2), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.Items.Count.ShouldBe(1);
@@ -119,10 +120,10 @@ public class GetAllBooksQueryHandlerTests
         var filteredBooks = new List<Book> { book1 };
         var genreId = book1.Genres.First().GenreId;
 
-        _repositoryMock.Setup(r => r.GetAllPagedAsync(genreId, null, null, null, 1, 10, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, genreId, null, null, null, 1, 10, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<Book>(filteredBooks, 1, 1, 10, 1, false, false));
 
-        var result = await _handler.Handle(new GetAllBooksQuery(GenreId: genreId, PageNumber: 1, PageSize: 10), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllBooksQuery(UserId, GenreId: genreId, PageNumber: 1, PageSize: 10), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.Items.Count.ShouldBe(1);
@@ -132,10 +133,10 @@ public class GetAllBooksQueryHandlerTests
     [Fact]
     public async Task Handle_WithPagination_EmptyPage()
     {
-        _repositoryMock.Setup(r => r.GetAllPagedAsync(null, null, null, null, 99, 10, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, null, null, null, null, 99, 10, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PagedResult<Book>([], 3, 99, 10, 1, false, false));
 
-        var result = await _handler.Handle(new GetAllBooksQuery(PageNumber: 99, PageSize: 10), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllBooksQuery(UserId, PageNumber: 99, PageSize: 10), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.Items.Count.ShouldBe(0);

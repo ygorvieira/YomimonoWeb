@@ -4,6 +4,7 @@ namespace Yomimono.Domain.Entities;
 
 public class Book : BaseEntity
 {
+    public Guid? UserId { get; private set; }
     public string Title { get; private set; } = null!;
     public int PublicationYear { get; private set; }
     public string Publisher { get; private set; } = null!;
@@ -22,6 +23,7 @@ public class Book : BaseEntity
     private Book() { }
 
     public static (Book? book, string? error) Create(
+        Guid userId,
         string title, IEnumerable<Guid> authorIds,
         int publicationYear, string publisher, IEnumerable<Guid> genreIds,
         int? pageCount, string? description, string? coverUrl,
@@ -30,6 +32,8 @@ public class Book : BaseEntity
         bool isTradePaperback = false, IEnumerable<(string Name, int Number)>? editions = null,
         bool isDigital = false)
     {
+        if (userId == Guid.Empty)
+            return (null, "O livro deve pertencer a um usuário.");
         if (string.IsNullOrWhiteSpace(title))
             return (null, "O campo título é obrigatório.");
         if (!authorIds.Any() && (organizerIds is null || !organizerIds.Any()))
@@ -62,6 +66,7 @@ public class Book : BaseEntity
         var book = new Book
         {
             Id = Guid.NewGuid(),
+            UserId = userId,
             Title = title,
             PublicationYear = publicationYear,
             Publisher = publisher,

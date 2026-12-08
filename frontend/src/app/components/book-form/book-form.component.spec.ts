@@ -49,7 +49,7 @@ describe('BookFormComponent', () => {
         publicationYear: 2024, publisher: 'Pub',
         genreIds: ['g1'], genreNames: ['Ficção'], pageCount: 100,
         description: null, coverUrl: null, readingStatus: null, isLiked: false,
-        isTradePaperback: false, isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+        isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
       },
       messages: ['Livro cadastrado com sucesso.'],
       statusCode: 201
