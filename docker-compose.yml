@@ -32,6 +32,7 @@ services:
       Jwt__Issuer: "Yomimono"
       Jwt__Audience: "YomimonoWeb"
       Jwt__ExpireMinutes: "120"
+      Admin__Email: "${ADMIN_EMAIL:-}"
 
   frontend:
     build:

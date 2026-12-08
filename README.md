@@ -99,6 +99,18 @@ Acessar: http://localhost:4200
 }
 ```
 
+### Administrador
+
+Cada usuário tem sua própria biblioteca de livros. Autores e gêneros são um catálogo
+global, mantido apenas pelo administrador.
+
+O administrador é o usuário cujo email está em `Admin:Email` (env `Admin__Email`).
+Com Docker, copie `.env.example` para `.env` e preencha `ADMIN_EMAIL`.
+
+No startup, esse usuário recebe a role `Admin` e passa a ser dono de todos os livros
+sem dono (os livros cadastrados antes da feature multiusuário). Um usuário que se
+cadastra com esse email também recebe a role.
+
 ## API
 
 ### Autenticação
@@ -108,11 +120,11 @@ Acessar: http://localhost:4200
 | POST | `/api/auth/register` | Cadastro de usuário |
 | POST | `/api/auth/login` | Login, retorna token JWT |
 
-### Livros (requer token JWT)
+### Livros (requer token JWT; cada usuário acessa apenas os próprios livros)
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/api/books` | Lista todos os livros |
+| GET | `/api/books` | Lista os livros do usuário |
 | GET | `/api/books/{id}` | Obtém livro por ID |
 | POST | `/api/books` | Cria novo livro |
 | PUT | `/api/books/{id}` | Atualiza livro |

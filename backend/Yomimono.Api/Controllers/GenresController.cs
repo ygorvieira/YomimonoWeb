@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Yomimono.Domain.Common;
 using Yomimono.Application.Genres.Commands;
 using Yomimono.Application.Genres.DTOs;
 using Yomimono.Application.Genres.Queries;
@@ -29,6 +30,7 @@ public class GenresController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreateGenreDto dto)
     {
         var result = await mediator.Send(new CreateGenreCommand(dto));
@@ -38,6 +40,7 @@ public class GenresController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateGenreDto dto)
     {
         var result = await mediator.Send(new UpdateGenreCommand(id, dto));
@@ -47,6 +50,7 @@ public class GenresController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await mediator.Send(new DeleteGenreCommand(id));

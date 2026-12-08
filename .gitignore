@@ -27,3 +27,6 @@ pgdata/
 
 # Dotnet tools
 tools/
+
+# Local environment (ADMIN_EMAIL etc.)
+.env

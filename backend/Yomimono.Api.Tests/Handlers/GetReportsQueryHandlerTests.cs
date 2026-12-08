@@ -8,6 +8,7 @@ namespace Yomimono.Api.Tests.Handlers;
 
 public class GetReportsQueryHandlerTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
     private readonly Mock<IBookRepository> _repositoryMock;
     private readonly GetReportsQueryHandler _handler;
 
@@ -24,10 +25,10 @@ public class GetReportsQueryHandlerTests
         var (book2, _) = CreateBook("Book 2", 300, "Relido", existingAuthor: author1);
         var (book3, _) = CreateBook("Book 3", 100, "Lendo", existingAuthor: author1);
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book1, book2, book3 });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.TotalPagesRead.ShouldBe(500);
@@ -39,10 +40,10 @@ public class GetReportsQueryHandlerTests
         var (book1, author1) = CreateBook("Book 1", null, "Lido");
         var (book2, _) = CreateBook("Book 2", 150, "Lido", existingAuthor: author1);
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book1, book2 });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.TotalPagesRead.ShouldBe(150);
@@ -56,10 +57,10 @@ public class GetReportsQueryHandlerTests
         var author2 = CreateAuthor("Author B");
         var (book3, _) = CreateBook("Book 3", 300, "Relido", isLiked: true, existingAuthor: author2);
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book1, book2, book3 });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.BooksByAuthor.Count.ShouldBe(2);
@@ -81,10 +82,10 @@ public class GetReportsQueryHandlerTests
         var (book2, _) = CreateBook("Book 2", 200, "Lido", isLiked: true, existingAuthor: author2);
         var (book3, _) = CreateBook("Book 3", 300, "Lido", isLiked: true, existingAuthor: author2);
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book1, book2, book3 });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.TopAuthorsByLikes.Count.ShouldBe(2);
@@ -101,15 +102,15 @@ public class GetReportsQueryHandlerTests
         var author2 = CreateAuthor("Author B");
         var genreId = Guid.NewGuid();
 
-        var (book, _) = Book.Create("Book 1", [author1.Id, author2.Id], 2000, "Pub", [genreId], 200, null, null, "Lido", true);
+        var (book, _) = Book.Create(UserId, "Book 1", [author1.Id, author2.Id], 2000, "Pub", [genreId], 200, null, null, "Lido", true);
         book!.Genres.Add(new BookGenre(book.Id, genreId));
         SetGenreNavigation(book);
         SetAuthorNavigation(book, author1, author2);
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.BooksByAuthor.Count.ShouldBe(2);
@@ -122,10 +123,10 @@ public class GetReportsQueryHandlerTests
     {
         var (book, _) = CreateBook("Book 1", 200, "Lendo");
 
-        _repositoryMock.Setup(r => r.GetAllForReportsAsync(It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetAllForReportsAsync(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Book> { book });
 
-        var result = await _handler.Handle(new GetReportsQuery(), CancellationToken.None);
+        var result = await _handler.Handle(new GetReportsQuery(UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.TotalPagesRead.ShouldBe(0);
@@ -142,7 +143,7 @@ public class GetReportsQueryHandlerTests
         var author = existingAuthor ?? CreateAuthor("Author A");
         var genreId = Guid.NewGuid();
 
-        var (book, _) = Book.Create(title, [author.Id], 2000, "Pub", [genreId], pageCount, null, null, readingStatus, isLiked);
+        var (book, _) = Book.Create(UserId, title, [author.Id], 2000, "Pub", [genreId], pageCount, null, null, readingStatus, isLiked);
         book!.Genres.Add(new BookGenre(book.Id, genreId));
         SetGenreNavigation(book);
         SetAuthorNavigation(book, author);

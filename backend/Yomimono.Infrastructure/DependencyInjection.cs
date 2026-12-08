@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IGenreRepository, GenreRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<TokenService>();
+        services.AddScoped<AdminService>();
 
         return services;
     }

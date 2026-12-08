@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Yomimono.Domain.Common;
 using Yomimono.Application.Authors.Commands;
 using Yomimono.Application.Authors.DTOs;
 using Yomimono.Application.Authors.Queries;
@@ -29,6 +30,7 @@ public class AuthorsController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create([FromBody] CreateAuthorDto dto)
     {
         var result = await mediator.Send(new CreateAuthorCommand(dto));
@@ -38,6 +40,7 @@ public class AuthorsController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateAuthorDto dto)
     {
         var result = await mediator.Send(new UpdateAuthorCommand(id, dto));
@@ -47,6 +50,7 @@ public class AuthorsController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await mediator.Send(new DeleteAuthorCommand(id));

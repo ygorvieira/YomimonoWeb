@@ -8,25 +8,19 @@ namespace Yomimono.Infrastructure.Repositories;
 
 public class BookRepository(AppDbContext context) : IBookRepository
 {
-    public async Task<Book?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Book?> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken = default)
     {
         return await context.Books
             .IgnoreQueryFilters()
             .Include(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Include(b => b.Genres).ThenInclude(bg => bg.Genre)
             .Include(b => b.BookEditions)
-            .FirstOrDefaultAsync(b => b.Id == id && b.DeletedAt == null, cancellationToken);
+            .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId && b.DeletedAt == null, cancellationToken);
     }
 
-    public async Task<IEnumerable<Book>> GetAllAsync(Guid? genreId = null, Guid? authorId = null, string? readingStatus = null, string? searchTerm = null, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<Book>> GetAllPagedAsync(Guid userId, Guid? genreId, Guid? authorId, string? readingStatus, string? searchTerm, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
-        var query = BuildFilteredQuery(genreId, authorId, readingStatus, searchTerm);
-        return await query.OrderBy(b => b.Title).ToListAsync(cancellationToken);
-    }
-
-    public async Task<PagedResult<Book>> GetAllPagedAsync(Guid? genreId, Guid? authorId, string? readingStatus, string? searchTerm, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
-    {
-        var query = BuildFilteredQuery(genreId, authorId, readingStatus, searchTerm);
+        var query = BuildFilteredQuery(userId, genreId, authorId, readingStatus, searchTerm);
 
         var totalCount = await query.CountAsync(cancellationToken);
 
@@ -85,23 +79,23 @@ public class BookRepository(AppDbContext context) : IBookRepository
         context.SaveChanges();
     }
 
-    public async Task<IEnumerable<Book>> GetAllForReportsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Book>> GetAllForReportsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await context.Books
             .IgnoreQueryFilters()
             .Include(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Include(b => b.Genres).ThenInclude(bg => bg.Genre)
-            .Where(b => b.DeletedAt == null)
+            .Where(b => b.UserId == userId && b.DeletedAt == null)
             .ToListAsync(cancellationToken);
     }
 
-    private IQueryable<Book> BuildFilteredQuery(Guid? genreId, Guid? authorId, string? readingStatus, string? searchTerm = null)
+    private IQueryable<Book> BuildFilteredQuery(Guid userId, Guid? genreId, Guid? authorId, string? readingStatus, string? searchTerm = null)
     {
         var query = context.Books
             .IgnoreQueryFilters()
             .Include(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Include(b => b.Genres).ThenInclude(bg => bg.Genre)
-            .Where(b => b.DeletedAt == null);
+            .Where(b => b.UserId == userId && b.DeletedAt == null);
 
         if (genreId.HasValue)
             query = query.Where(b => b.Genres.Any(bg => bg.GenreId == genreId.Value));

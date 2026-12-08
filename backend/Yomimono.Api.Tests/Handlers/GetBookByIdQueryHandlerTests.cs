@@ -9,6 +9,7 @@ namespace Yomimono.Api.Tests.Handlers;
 
 public class GetBookByIdQueryHandlerTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
     private readonly Mock<IBookRepository> _repositoryMock;
     private readonly GetBookByIdQueryHandler _handler;
 
@@ -26,7 +27,7 @@ public class GetBookByIdQueryHandlerTests
         var genre = Genre.Create("Romance");
         var (author, _) = Author.Create("Machado de Assis");
 
-        var (book, _) = Book.Create(
+        var (book, _) = Book.Create(UserId, 
             "Dom Casmurro", [authorId],
             1899, "Garnier", [genreId], 256, null, null, null, false
         );
@@ -36,10 +37,10 @@ public class GetBookByIdQueryHandlerTests
         foreach (var bg in book.Genres)
             bg.GetType().GetProperty("Genre")!.SetValue(bg, genre);
 
-        _repositoryMock.Setup(r => r.GetByIdAsync(book.Id, It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetByIdAsync(book.Id, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(book);
 
-        var result = await _handler.Handle(new GetBookByIdQuery(book.Id), CancellationToken.None);
+        var result = await _handler.Handle(new GetBookByIdQuery(book.Id, UserId), CancellationToken.None);
 
         result.Valid.ShouldBeTrue();
         result.Data.ShouldNotBeNull();
@@ -49,11 +50,24 @@ public class GetBookByIdQueryHandlerTests
     [Fact]
     public async Task Handle_NonExistingBook_ShouldReturnInvalidResult()
     {
-        _repositoryMock.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _repositoryMock.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Book?)null);
 
-        var result = await _handler.Handle(new GetBookByIdQuery(Guid.NewGuid()), CancellationToken.None);
+        var result = await _handler.Handle(new GetBookByIdQuery(Guid.NewGuid(), UserId), CancellationToken.None);
 
         result.Valid.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_BookOfAnotherUser_ShouldReturnNotFound()
+    {
+        var (book, _) = Book.Create(UserId, "Title", [Guid.NewGuid()], 2000, "Pub", [Guid.NewGuid()], 100, null, null, null, false);
+        _repositoryMock.Setup(r => r.GetByIdAsync(book!.Id, UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(book);
+
+        var result = await _handler.Handle(new GetBookByIdQuery(book!.Id, Guid.NewGuid()), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.StatusCode.ShouldBe(System.Net.HttpStatusCode.NotFound);
     }
 }
