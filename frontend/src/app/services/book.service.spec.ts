@@ -25,7 +25,7 @@ describe('BookService', () => {
     publicationYear: 1899, publisher: 'Garnier',
     genreIds: ['g1'], genreNames: ['Romance'], pageCount: 256,
     coverUrl: null, description: null, readingStatus: null, isLiked: false,
-    isTradePaperback: false, isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+    isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
   };
 
   it('should get all books', () => {

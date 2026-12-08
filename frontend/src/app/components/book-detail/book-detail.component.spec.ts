@@ -38,7 +38,7 @@ describe('BookDetailComponent', () => {
         publicationYear: 1899, publisher: 'Garnier',
         genreIds: ['g1'], genreNames: ['Romance'], pageCount: 256,
         description: null, coverUrl: null, readingStatus: null, isLiked: false,
-        isTradePaperback: false, isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+        isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
       },
       messages: [],
       statusCode: 200

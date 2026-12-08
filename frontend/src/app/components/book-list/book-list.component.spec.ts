@@ -42,7 +42,7 @@ describe('BookListComponent', () => {
         publicationYear: 1899, publisher: 'Garnier',
         genreIds: ['g1'], genreNames: ['Romance'], pageCount: 256,
         description: null, coverUrl: null, readingStatus: null, isLiked: false,
-        isTradePaperback: false, isDigital: false, reReadCount: 0, createdAt: '2024-01-01', updatedAt: '2024-01-01'
+        isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '2024-01-01', updatedAt: '2024-01-01'
       }],
       totalCount: 1, pageNumber: 1, pageSize: 50, totalPages: 1,
       hasNextPage: false, hasPrevPage: false
@@ -60,7 +60,7 @@ describe('BookListComponent', () => {
       publicationYear: 2024, publisher: 'Pub',
       genreIds: ['g1'], genreNames: ['Genre'], pageCount: 100,
       description: null, coverUrl: null, readingStatus: null, isLiked: false,
-      isTradePaperback: false, isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+      isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
     };
 
     fixture.detectChanges();
