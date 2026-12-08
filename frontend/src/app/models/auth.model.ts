@@ -3,6 +3,7 @@ export interface AuthResponse {
   refreshToken: string;
   email: string;
   userName: string;
+  isAdmin?: boolean;
 }
 
 export interface LoginDto {

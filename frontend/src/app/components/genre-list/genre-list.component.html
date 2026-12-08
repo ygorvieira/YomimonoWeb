@@ -1,6 +1,6 @@
 <div class="container">
   <h2>Gêneros</h2>
-  <a routerLink="/genres/new" class="btn-primary">+ Novo Gênero</a>
+  <a *ngIf="isAdmin" routerLink="/genres/new" class="btn-primary">+ Novo Gênero</a>
 
   <div class="filters" style="margin: 12px 0;">
     <input [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Buscar gênero..." />
@@ -11,12 +11,12 @@
 
   <table *ngIf="!loading && genres.length > 0">
     <thead>
-      <tr><th>Nome</th><th>Ações</th></tr>
+      <tr><th>Nome</th><th *ngIf="isAdmin">Ações</th></tr>
     </thead>
     <tbody>
       <tr *ngFor="let genre of genres">
         <td>{{ genre.name }}</td>
-        <td>
+        <td *ngIf="isAdmin">
           <a [routerLink]="['/genres', genre.id, 'edit']" class="btn-edit">Editar</a>
           <button (click)="deleteGenre(genre.id)" class="btn-delete">Excluir</button>
         </td>

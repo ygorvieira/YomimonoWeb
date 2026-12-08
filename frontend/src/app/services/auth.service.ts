@@ -95,6 +95,7 @@ export class AuthService {
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('email');
     localStorage.removeItem('userName');
+    localStorage.removeItem('isAdmin');
     this.loggedIn.next(false);
   }
 
@@ -110,6 +111,10 @@ export class AuthService {
     return localStorage.getItem('userName');
   }
 
+  isAdmin(): boolean {
+    return localStorage.getItem('isAdmin') === 'true';
+  }
+
   isLoggedIn(): boolean {
     return this.hasToken();
   }
@@ -119,6 +124,7 @@ export class AuthService {
     localStorage.setItem('refreshToken', data.refreshToken);
     localStorage.setItem('email', data.email);
     localStorage.setItem('userName', data.userName);
+    localStorage.setItem('isAdmin', String(!!data.isAdmin));
   }
 
   private hasToken(): boolean {

@@ -1,6 +1,6 @@
 <div class="container">
   <h2>Autores</h2>
-  <a routerLink="/authors/new" class="btn-primary">+ Novo Autor</a>
+  <a *ngIf="isAdmin" routerLink="/authors/new" class="btn-primary">+ Novo Autor</a>
 
   <div class="filters" style="margin: 12px 0;">
     <input [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Buscar autor..." />
@@ -11,12 +11,12 @@
 
   <table *ngIf="!loading && authors.length > 0">
     <thead>
-      <tr><th>Nome</th><th>Ações</th></tr>
+      <tr><th>Nome</th><th *ngIf="isAdmin">Ações</th></tr>
     </thead>
     <tbody>
       <tr *ngFor="let author of authors">
         <td>{{ author.name }}</td>
-        <td>
+        <td *ngIf="isAdmin">
           <a [routerLink]="['/authors', author.id, 'edit']" class="btn-edit">Editar</a>
           <button (click)="deleteAuthor(author.id)" class="btn-delete">Excluir</button>
         </td>
