@@ -5,6 +5,7 @@ import { BookFormComponent } from './book-form.component';
 import { BookService } from '../../services/book.service';
 import { AuthorService } from '../../services/author.service';
 import { GenreService } from '../../services/genre.service';
+import { AuthService } from '../../services/auth.service';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 
@@ -12,11 +13,14 @@ describe('BookFormComponent', () => {
   let component: BookFormComponent;
   let fixture: ComponentFixture<BookFormComponent>;
   let bookService: jasmine.SpyObj<BookService>;
+  let authService: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
     const bookSpy = jasmine.createSpyObj('BookService', ['create', 'getById']);
     const authorSpy = jasmine.createSpyObj('AuthorService', ['getAll', 'create']);
     const genreSpy = jasmine.createSpyObj('GenreService', ['getAll']);
+    authService = jasmine.createSpyObj('AuthService', ['isAdmin']);
+    authService.isAdmin.and.returnValue(false);
 
     authorSpy.getAll.and.returnValue(of({ valid: true, data: [], messages: [], statusCode: 200 }));
     genreSpy.getAll.and.returnValue(of({ valid: true, data: [], messages: [], statusCode: 200 }));
@@ -27,6 +31,7 @@ describe('BookFormComponent', () => {
         { provide: BookService, useValue: bookSpy },
         { provide: AuthorService, useValue: authorSpy },
         { provide: GenreService, useValue: genreSpy },
+        { provide: AuthService, useValue: authService },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } }
       ]
     }).compileComponents();
@@ -79,7 +84,9 @@ describe('BookFormComponent', () => {
     expect(component.model.organizerIds).not.toContain('o1');
   });
 
-  it('should add new author and select it', () => {
+  it('should add new author and select it when admin', () => {
+    authService.isAdmin.and.returnValue(true);
+    fixture.detectChanges();
     const authorSpy = TestBed.inject(AuthorService) as jasmine.SpyObj<AuthorService>;
     authorSpy.create.and.returnValue(of({
       valid: true,
@@ -99,6 +106,26 @@ describe('BookFormComponent', () => {
 
   it('should not add empty author', () => {
     component.newAuthorName = '  ';
+    component.addNewAuthor();
+    const authorSpy = TestBed.inject(AuthorService) as jasmine.SpyObj<AuthorService>;
+    expect(authorSpy.create).not.toHaveBeenCalled();
+  });
+
+  it('should show inline author creation only for admin', () => {
+    authService.isAdmin.and.returnValue(true);
+    fixture.detectChanges();
+    component.authorDropdownOpen = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.author-add-inline')).not.toBeNull();
+  });
+
+  it('should hide inline author creation and not create authors for non-admin', () => {
+    fixture.detectChanges();
+    component.authorDropdownOpen = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.author-add-inline')).toBeNull();
+
+    component.newAuthorName = 'Novo Autor';
     component.addNewAuthor();
     const authorSpy = TestBed.inject(AuthorService) as jasmine.SpyObj<AuthorService>;
     expect(authorSpy.create).not.toHaveBeenCalled();

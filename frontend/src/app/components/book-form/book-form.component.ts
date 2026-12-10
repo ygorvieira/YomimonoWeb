@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { BookService } from '../../services/book.service';
 import { AuthorService } from '../../services/author.service';
 import { GenreService } from '../../services/genre.service';
+import { AuthService } from '../../services/auth.service';
 import { BookEditionDto, CreateBookDto, UpdateBookDto } from '../../models/book.model';
 import { Author } from '../../models/author.model';
 import { Genre } from '../../models/genre.model';
@@ -24,6 +25,8 @@ export class BookFormComponent implements OnInit {
   successMessage = '';
   authors: Author[] = [];
   genres: Genre[] = [];
+  /** Só o admin pode criar autores (spec 005). */
+  isAdmin = false;
 
   model: CreateBookDto = {
     title: '',
@@ -47,10 +50,12 @@ export class BookFormComponent implements OnInit {
     private router: Router,
     private bookService: BookService,
     private authorService: AuthorService,
-    private genreService: GenreService
+    private genreService: GenreService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.isAdmin();
     this.loadAuthors();
     this.loadGenres();
     this.bookId = this.route.snapshot.paramMap.get('id');
@@ -236,7 +241,7 @@ export class BookFormComponent implements OnInit {
 
   addNewAuthor(): void {
     const name = this.newAuthorName.trim();
-    if (!name) return;
+    if (!name || !this.isAdmin) return;
     this.authorService.create({ name }).subscribe({
       next: (result) => {
         if (result.valid) {
