@@ -1,0 +1,85 @@
+<div class="container">
+  <h1>Yomimono - Catálogo de HQ</h1>
+
+  <div class="actions">
+    <a routerLink="/comics/new" class="btn-primary">+ Nova HQ</a>
+  </div>
+
+  <div class="filters">
+    <input [(ngModel)]="filterSearchTerm" (ngModelChange)="onFilterChange()" placeholder="Buscar por nome..." />
+
+    <select [(ngModel)]="filterSource" (ngModelChange)="onFilterChange()">
+      <option value="">Todas as Origens</option>
+      <option value="Standalone">Avulsas</option>
+      <option value="Book">De encadernados</option>
+    </select>
+  </div>
+
+  <div *ngIf="loading" class="loading">Carregando...</div>
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+  <table *ngIf="!loading && comics.length > 0">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Nº</th>
+        <th>Origem</th>
+        <th>Autor(es)</th>
+        <th>Editora</th>
+        <th>Ano</th>
+        <th>Dig.</th>
+        <th>Status</th>
+        <th>Like</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let comic of comics">
+        <td>{{ comic.name }}</td>
+        <td>{{ comic.number }}</td>
+        <td>
+          <span *ngIf="comic.source === 'Standalone'">Avulsa</span>
+          <span *ngIf="comic.source === 'Book'" title="Edição contida em encadernado">📘 {{ comic.bookTitle }}</span>
+        </td>
+        <td>{{ comic.authorNames.concat(comic.organizerNames).join(', ') }}</td>
+        <td>{{ comic.publisher }}</td>
+        <td>{{ comic.publicationYear }}</td>
+        <td>{{ comic.isDigital ? '💻' : '' }}</td>
+        <td>
+          <button *ngIf="comic.source === 'Standalone'; else bookStatus" (click)="cycleStatus(comic)"
+                  [class]="'status-badge ' + (comic.readingStatus || 'null')">
+            {{ comic.readingStatus || '--' }}
+          </button>
+          <ng-template #bookStatus>
+            <span [class]="'status-badge ' + (comic.readingStatus || 'null')">{{ comic.readingStatus || '--' }}</span>
+          </ng-template>
+        </td>
+        <td>
+          <button *ngIf="comic.source === 'Standalone'; else bookLike" (click)="toggleLike(comic)"
+                  class="btn-like" [class.liked]="comic.isLiked">
+            {{ comic.isLiked ? '❤️' : '🤍' }}
+          </button>
+          <ng-template #bookLike>{{ comic.isLiked ? '❤️' : '' }}</ng-template>
+        </td>
+        <td>
+          <ng-container *ngIf="comic.source === 'Standalone'">
+            <a [routerLink]="['/comics', comic.id, 'edit']" class="btn-edit">Editar</a>
+            <button (click)="deleteComic(comic)" class="btn-delete">Excluir</button>
+          </ng-container>
+          <a *ngIf="comic.source === 'Book'" [routerLink]="['/books', comic.bookId]" class="btn-detail">Ver livro</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && comics.length === 0" class="empty">
+    Nenhuma HQ cadastrada.
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage <= 1" class="btn-page">Anterior</button>
+    <button *ngFor="let p of pageNumbers" (click)="goToPage(p)" class="btn-page" [class.active]="p === currentPage">{{ p }}</button>
+    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage >= totalPages" class="btn-page">Próximo</button>
+    <span class="pagination-info">Página {{ currentPage }} de {{ totalPages }} ({{ totalCount }} HQs)</span>
+  </div>
+</div>

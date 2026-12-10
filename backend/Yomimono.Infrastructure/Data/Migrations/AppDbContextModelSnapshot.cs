@@ -278,8 +278,32 @@ namespace Yomimono.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("BookId")
+                    b.Property<Guid?>("BookId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("CoverUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsDigital")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsLiked")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -289,11 +313,67 @@ namespace Yomimono.Infrastructure.Data.Migrations
                     b.Property<int>("Number")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PublicationYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Publisher")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("ReadingStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BookId");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("BookEditions", (string)null);
+                });
+
+            modelBuilder.Entity("Yomimono.Domain.Entities.BookEditionAuthor", b =>
+                {
+                    b.Property<Guid>("BookEditionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("BookEditionId", "AuthorId", "Role");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("BookEditionAuthors", (string)null);
+                });
+
+            modelBuilder.Entity("Yomimono.Domain.Entities.BookEditionGenre", b =>
+                {
+                    b.Property<Guid>("BookEditionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GenreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("BookEditionId", "GenreId");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("BookEditionGenres", (string)null);
                 });
 
             modelBuilder.Entity("Yomimono.Domain.Entities.BookGenre", b =>
@@ -525,10 +605,52 @@ namespace Yomimono.Infrastructure.Data.Migrations
                     b.HasOne("Yomimono.Domain.Entities.Book", "Book")
                         .WithMany("BookEditions")
                         .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Yomimono.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Book");
+                });
+
+            modelBuilder.Entity("Yomimono.Domain.Entities.BookEditionAuthor", b =>
+                {
+                    b.HasOne("Yomimono.Domain.Entities.Author", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Yomimono.Domain.Entities.BookEdition", "BookEdition")
+                        .WithMany("Authors")
+                        .HasForeignKey("BookEditionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Book");
+                    b.Navigation("Author");
+
+                    b.Navigation("BookEdition");
+                });
+
+            modelBuilder.Entity("Yomimono.Domain.Entities.BookEditionGenre", b =>
+                {
+                    b.HasOne("Yomimono.Domain.Entities.BookEdition", "BookEdition")
+                        .WithMany("Genres")
+                        .HasForeignKey("BookEditionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Yomimono.Domain.Entities.Genre", "Genre")
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BookEdition");
+
+                    b.Navigation("Genre");
                 });
 
             modelBuilder.Entity("Yomimono.Domain.Entities.BookGenre", b =>
@@ -566,6 +688,13 @@ namespace Yomimono.Infrastructure.Data.Migrations
                     b.Navigation("BookAuthors");
 
                     b.Navigation("BookEditions");
+
+                    b.Navigation("Genres");
+                });
+
+            modelBuilder.Entity("Yomimono.Domain.Entities.BookEdition", b =>
+                {
+                    b.Navigation("Authors");
 
                     b.Navigation("Genres");
                 });
