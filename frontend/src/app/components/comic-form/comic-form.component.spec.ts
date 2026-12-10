@@ -4,6 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ComicFormComponent } from './comic-form.component';
 import { ComicService } from '../../services/comic.service';
+import { AuthService } from '../../services/auth.service';
 import { Comic } from '../../models/comic.model';
 
 describe('ComicFormComponent', () => {
@@ -12,12 +13,13 @@ describe('ComicFormComponent', () => {
   let httpMock: HttpTestingController;
   let apiUrl: string;
 
-  const setup = async (id: string | null) => {
+  const setup = async (id: string | null, isAdmin = false) => {
     await TestBed.configureTestingModule({
       imports: [ComicFormComponent, HttpClientTestingModule, RouterTestingModule],
       providers: [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } }]
     }).compileComponents();
 
+    spyOn(TestBed.inject(AuthService), 'isAdmin').and.returnValue(isAdmin);
     fixture = TestBed.createComponent(ComicFormComponent);
     component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
@@ -99,5 +101,37 @@ describe('ComicFormComponent', () => {
 
     expect(component.errorMessage).toContain('pelo livro');
     expect(component.readOnly).toBeTrue();
+  }));
+
+  it('should let admin add a new author inline and select it', fakeAsync(async () => {
+    await setup(null, true);
+    fixture.detectChanges();
+    flushCatalogs();
+
+    component.authorDropdownOpen = true;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.author-add-inline')).not.toBeNull();
+
+    component.newAuthorName = '  Alan Moore ';
+    component.addNewAuthor();
+
+    const req = httpMock.expectOne(r => r.url.endsWith('/api/authors') && r.method === 'POST');
+    expect(req.request.body).toEqual({ name: 'Alan Moore' });
+    req.flush({ valid: true, data: { id: 'a9', name: 'Alan Moore' }, messages: [], statusCode: 201 });
+
+    expect(component.authors.map(a => a.id)).toContain('a9');
+    expect(component.model.authorIds).toContain('a9');
+    expect(component.newAuthorName).toBe('');
+  }));
+
+  it('should not offer inline author creation to non-admin', fakeAsync(async () => {
+    await setup(null, false);
+    fixture.detectChanges();
+    flushCatalogs();
+
+    component.authorDropdownOpen = true;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.author-add-inline')).toBeNull();
   }));
 });
