@@ -114,6 +114,21 @@ public class ComicsIntegrationTests(CustomWebApplicationFactory factory)
     }
 
     [Fact]
+    public async Task UpdatingBookEditions_ShouldBeReflectedInCatalog()
+    {
+        var alice = await NewUserClientAsync(factory);
+        var book = await CreateTradePaperbackAsync(alice, "Encadernado", new BookEditionDto("Batman", 1));
+
+        var update = new UpdateBookDto(null, null, null, null, null, null, null, null, "Lido", null, null,
+            Editions: [new BookEditionDto("Batman", 2), new BookEditionDto("Detective Comics", 27)]);
+        (await alice.PutAsJsonAsync($"/api/books/{book.Id}", update)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var list = await ListAsync(alice);
+        list.Items.Select(c => (c.Name, c.Number)).ShouldBe([("Batman", 2), ("Detective Comics", 27)]);
+        list.Items.ShouldAllBe(c => c.ReadingStatus == "Lido" && c.BookId == book.Id);
+    }
+
+    [Fact]
     public async Task Owner_CanCrudStandaloneComic()
     {
         var alice = await NewUserClientAsync(factory);
