@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<BookGenre> BookGenres => Set<BookGenre>();
     public DbSet<BookEdition> BookEditions => Set<BookEdition>();
+    public DbSet<BookEditionAuthor> BookEditionAuthors => Set<BookEditionAuthor>();
+    public DbSet<BookEditionGenre> BookEditionGenres => Set<BookEditionGenre>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Yomimono.Application.Authors.Common;
 using Yomimono.Application.Books.Common;
+using Yomimono.Application.Comics.Common;
 using Yomimono.Application.Common;
 using Yomimono.Application.Genres.Common;
 using Yomimono.Domain.Entities;
@@ -59,6 +60,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IBookRepository, BookRepository>();
+        services.AddScoped<IComicRepository, ComicRepository>();
         services.AddScoped<IAuthorRepository, AuthorRepository>();
         services.AddScoped<IGenreRepository, GenreRepository>();
         services.AddScoped<IIdentityService, IdentityService>();

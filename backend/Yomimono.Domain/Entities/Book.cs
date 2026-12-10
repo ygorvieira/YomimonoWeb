@@ -96,7 +96,7 @@ public class Book : BaseEntity
         if (editions is not null)
         {
             foreach (var (Name, Number) in editions)
-                book.BookEditions.Add(new BookEdition(book.Id, Name, Number));
+                book.BookEditions.Add(new BookEdition(book, Name, Number));
         }
 
         return (book, null);
@@ -190,7 +190,7 @@ public class Book : BaseEntity
         {
             BookEditions.Clear();
             foreach (var edition in editions)
-                BookEditions.Add(new BookEdition(Id, edition.Name, edition.Number));
+                BookEditions.Add(new BookEdition(this, edition.Name, edition.Number));
         }
 
         UpdatedAt = DateTime.UtcNow;
