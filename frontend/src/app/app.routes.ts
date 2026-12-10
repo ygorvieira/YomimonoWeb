@@ -9,6 +9,8 @@ import { AuthorListComponent } from './components/author-list/author-list.compon
 import { AuthorFormComponent } from './components/author-form/author-form.component';
 import { GenreListComponent } from './components/genre-list/genre-list.component';
 import { GenreFormComponent } from './components/genre-form/genre-form.component';
+import { ComicListComponent } from './components/comic-list/comic-list.component';
+import { ComicFormComponent } from './components/comic-form/comic-form.component';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
@@ -20,6 +22,9 @@ export const routes: Routes = [
   { path: 'books/new', component: BookFormComponent, canActivate: [authGuard] },
   { path: 'books/:id', component: BookDetailComponent, canActivate: [authGuard] },
   { path: 'books/:id/edit', component: BookFormComponent, canActivate: [authGuard] },
+  { path: 'comics', component: ComicListComponent, canActivate: [authGuard] },
+  { path: 'comics/new', component: ComicFormComponent, canActivate: [authGuard] },
+  { path: 'comics/:id/edit', component: ComicFormComponent, canActivate: [authGuard] },
   { path: 'authors', component: AuthorListComponent, canActivate: [authGuard] },
   { path: 'authors/new', component: AuthorFormComponent, canActivate: [adminGuard] },
   { path: 'authors/:id/edit', component: AuthorFormComponent, canActivate: [adminGuard] },
