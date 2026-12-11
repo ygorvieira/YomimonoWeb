@@ -36,17 +36,20 @@ public class UpdateComicStatusCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_BookEdition_ShouldReturnBadRequest()
+    public async Task Handle_BookEdition_ShouldSetOwnStatusWithoutChangingBook()
     {
         var edition = ComicTestData.FromBook(UserId);
         _repositoryMock.Setup(r => r.GetByIdAsync(edition.Id, UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(edition);
 
         var result = await _handler.Handle(
-            new UpdateComicStatusCommand(edition.Id, new UpdateComicStatusDto("Lendo", null), UserId), CancellationToken.None);
+            new UpdateComicStatusCommand(edition.Id, new UpdateComicStatusDto("Lendo", false), UserId), CancellationToken.None);
 
-        result.Valid.ShouldBeFalse();
-        result.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        result.Valid.ShouldBeTrue();
+        result.Data!.ReadingStatus.ShouldBe("Lendo");
+        result.Data.IsLiked.ShouldBeFalse();
+        edition.Book!.ReadingStatus.ShouldBe("Lido");
+        edition.Book.IsLiked.ShouldBeTrue();
     }
 
     [Fact]

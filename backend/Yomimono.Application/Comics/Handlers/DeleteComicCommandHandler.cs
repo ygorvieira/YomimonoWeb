@@ -13,8 +13,6 @@ public class DeleteComicCommandHandler(IComicRepository repository)
         var comic = await repository.GetByIdAsync(request.Id, request.UserId, cancellationToken);
         if (comic is null)
             return Result<bool>.NotFound(ComicMessages.NotFound);
-        if (!comic.IsStandalone)
-            return Result<bool>.Failure(ComicMessages.BookEditionReadOnly);
 
         comic.Delete();
         await repository.UpdateAsync(comic, cancellationToken);

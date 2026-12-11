@@ -14,7 +14,7 @@ public class BookRepository(AppDbContext context) : IBookRepository
             .IgnoreQueryFilters()
             .Include(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Include(b => b.Genres).ThenInclude(bg => bg.Genre)
-            .Include(b => b.BookEditions)
+            .Include(b => b.BookEditions.Where(e => e.DeletedAt == null))
             .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId && b.DeletedAt == null, cancellationToken);
     }
 
@@ -53,7 +53,12 @@ public class BookRepository(AppDbContext context) : IBookRepository
     {
         using var transaction = await context.Database.BeginTransactionAsync();
 
-        await context.BookEditions.Where(e => e.BookId == entity.Id).ExecuteDeleteAsync();
+        // As edições são preservadas (têm dados próprios): só as novas são inseridas.
+        var persistedEditionIds = await context.BookEditions
+            .Where(e => e.BookId == entity.Id)
+            .Select(e => e.Id)
+            .ToListAsync();
+
         await context.Set<BookAuthor>().Where(ba => ba.BookId == entity.Id).ExecuteDeleteAsync();
         await context.BookGenres.Where(bg => bg.BookId == entity.Id).ExecuteDeleteAsync();
 
@@ -66,7 +71,9 @@ public class BookRepository(AppDbContext context) : IBookRepository
         foreach (var genre in entity.Genres)
             context.Entry(genre).State = EntityState.Added;
         foreach (var edition in entity.BookEditions)
-            context.Entry(edition).State = EntityState.Added;
+            context.Entry(edition).State = persistedEditionIds.Contains(edition.Id)
+                ? EntityState.Modified
+                : EntityState.Added;
 
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
