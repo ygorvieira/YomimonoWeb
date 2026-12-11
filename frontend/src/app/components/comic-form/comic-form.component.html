@@ -6,9 +6,7 @@
   <div *ngIf="loading" class="loading">Carregando...</div>
   <div *ngIf="successMessage" class="success">{{ successMessage }}</div>
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-  <a *ngIf="readOnly && bookId" [routerLink]="['/books', bookId, 'edit']" class="btn-edit">Editar livro</a>
-
-  <form *ngIf="!loading && !readOnly" (ngSubmit)="onSubmit()" class="book-form">
+  <form *ngIf="!loading" (ngSubmit)="onSubmit()" class="book-form">
     <div class="form-group">
       <label for="name">Nome *</label>
       <input id="name" name="name" [(ngModel)]="model.name" required maxlength="200" />
@@ -20,7 +18,35 @@
     </div>
 
     <div class="form-group">
-      <label>Autor(es) *</label>
+      <label>Livro (opcional)</label>
+      <div class="genre-tags" *ngIf="selectedBook">
+        <span class="genre-tag">
+          📘 {{ selectedBook.title }}
+          <span class="genre-tag-remove" title="Desvincular do livro" (click)="clearBook()">&times;</span>
+        </span>
+      </div>
+      <div class="book-select genre-select">
+        <div class="edition-input-group">
+          <input [(ngModel)]="bookSearchTerm" name="bookSearch" placeholder="Buscar livro pelo título..."
+                 (keydown.enter)="$event.preventDefault(); searchBooks()" />
+          <button type="button" class="btn-primary btn-sm" (click)="searchBooks()">Buscar</button>
+        </div>
+        <div class="genre-dropdown" *ngIf="bookDropdownOpen">
+          <div class="genre-dropdown-list">
+            <label class="genre-dropdown-item" *ngFor="let book of bookResults" (click)="selectBook(book)">
+              {{ book.title }}
+            </label>
+            <div class="genre-dropdown-item" *ngIf="bookResults.length === 0">Nenhum livro encontrado.</div>
+          </div>
+        </div>
+      </div>
+      <small *ngIf="selectedBook">
+        O livro será marcado como encadernado. Campos vazios herdam os dados do livro.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>Autor(es) {{ selectedBook ? '' : '*' }}</label>
       <div class="author-tags" *ngIf="model.authorIds.length > 0">
         <span class="author-tag" *ngFor="let author of selectedAuthors">
           {{ author.name }}
@@ -93,12 +119,12 @@
     </div>
 
     <div class="form-group">
-      <label for="publisher">Editora *</label>
-      <input id="publisher" name="publisher" [(ngModel)]="model.publisher" required maxlength="150" />
+      <label for="publisher">Editora {{ selectedBook ? '' : '*' }}</label>
+      <input id="publisher" name="publisher" [(ngModel)]="model.publisher" [required]="!selectedBook" maxlength="150" />
     </div>
 
     <div class="form-group">
-      <label>Gênero(s) *</label>
+      <label>Gênero(s) {{ selectedBook ? '' : '*' }}</label>
       <div class="genre-tags" *ngIf="model.genreIds.length > 0">
         <span class="genre-tag" *ngFor="let genre of selectedGenres">
           {{ genre.name }}
@@ -126,8 +152,8 @@
     </div>
 
     <div class="form-group">
-      <label for="publicationYear">Ano de Publicação *</label>
-      <input id="publicationYear" name="publicationYear" type="number" [(ngModel)]="model.publicationYear" required />
+      <label for="publicationYear">Ano de Publicação {{ selectedBook ? '' : '*' }}</label>
+      <input id="publicationYear" name="publicationYear" type="number" [(ngModel)]="model.publicationYear" [required]="!selectedBook" />
     </div>
 
     <div class="form-group">

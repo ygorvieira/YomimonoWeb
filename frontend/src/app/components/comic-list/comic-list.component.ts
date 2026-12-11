@@ -78,8 +78,10 @@ export class ComicListComponent implements OnInit {
   }
 
   deleteComic(comic: Comic): void {
-    if (comic.source !== 'Standalone') return;
-    if (!confirm('Tem certeza que deseja excluir esta HQ?')) return;
+    const message = comic.source === 'Book'
+      ? `Tem certeza que deseja excluir esta HQ? Ela também sairá do livro "${comic.bookTitle}".`
+      : 'Tem certeza que deseja excluir esta HQ?';
+    if (!confirm(message)) return;
     this.comicService.delete(comic.id).subscribe({
       next: (result) => {
         if (result.valid) {
@@ -92,7 +94,6 @@ export class ComicListComponent implements OnInit {
   }
 
   toggleLike(comic: Comic): void {
-    if (comic.source !== 'Standalone') return;
     this.comicService.updateStatus(comic.id, { isLiked: !comic.isLiked }).subscribe({
       next: (result) => { if (result.valid) comic.isLiked = result.data.isLiked; }
     });
@@ -101,7 +102,6 @@ export class ComicListComponent implements OnInit {
   private readonly statusCycle = [null, 'Lendo', 'Lido', 'Relendo', 'Relido', 'Abandonado'] as const;
 
   cycleStatus(comic: Comic): void {
-    if (comic.source !== 'Standalone') return;
     const currentIdx = this.statusCycle.indexOf(comic.readingStatus as typeof this.statusCycle[number]);
     const nextStatus = this.statusCycle[(currentIdx + 1) % this.statusCycle.length];
     this.comicService.updateStatus(comic.id, { readingStatus: nextStatus }).subscribe({
