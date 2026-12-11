@@ -43,6 +43,10 @@
               {{ author.name }}
             </label>
           </div>
+          <div class="author-add-inline" *ngIf="isAdmin">
+            <input [(ngModel)]="newAuthorName" name="newAuthor" placeholder="Novo autor..." />
+            <button type="button" class="btn-primary" (click)="addNewAuthor()">Adicionar</button>
+          </div>
         </div>
       </div>
     </div>

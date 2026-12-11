@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ComicService } from '../../services/comic.service';
 import { AuthorService } from '../../services/author.service';
 import { GenreService } from '../../services/genre.service';
+import { AuthService } from '../../services/auth.service';
 import { CreateComicDto } from '../../models/comic.model';
 import { Author } from '../../models/author.model';
 import { Genre } from '../../models/genre.model';
@@ -35,6 +36,9 @@ export class ComicFormComponent implements OnInit {
   authorSearchTerm = '';
   organizerSearchTerm = '';
   genreSearchTerm = '';
+  newAuthorName = '';
+  /** Só o admin pode criar autores (spec 005). */
+  isAdmin = false;
 
   model: CreateComicDto = {
     name: '',
@@ -57,10 +61,12 @@ export class ComicFormComponent implements OnInit {
     private router: Router,
     private comicService: ComicService,
     private authorService: AuthorService,
-    private genreService: GenreService
+    private genreService: GenreService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.isAdmin();
     this.authorService.getAll().subscribe({
       next: (result) => { if (result.valid) this.authors = result.data; },
       error: (err) => this.errorMessage = err.error?.messages?.join(', ') || 'Erro ao carregar autores.'
@@ -146,6 +152,23 @@ export class ComicFormComponent implements OnInit {
   removeAuthor(id: string): void { this.model.authorIds = this.model.authorIds.filter(x => x !== id); }
   removeOrganizer(id: string): void { this.model.organizerIds = (this.model.organizerIds ?? []).filter(x => x !== id); }
   removeGenre(id: string): void { this.model.genreIds = this.model.genreIds.filter(x => x !== id); }
+
+  addNewAuthor(): void {
+    const name = this.newAuthorName.trim();
+    if (!name || !this.isAdmin) return;
+    this.authorService.create({ name }).subscribe({
+      next: (result) => {
+        if (result.valid) {
+          this.authors = [...this.authors, result.data];
+          this.model.authorIds = [...this.model.authorIds, result.data.id];
+          this.newAuthorName = '';
+        } else {
+          this.errorMessage = result.messages?.join(', ') || 'Erro ao adicionar autor.';
+        }
+      },
+      error: (err) => this.errorMessage = err.error?.messages?.join(', ') || 'Erro ao adicionar autor.'
+    });
+  }
 
   selectedNames(items: { name: string }[], placeholder: string): string {
     return items.length > 0 ? items.map(i => i.name).join(', ') : placeholder;
