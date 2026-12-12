@@ -38,8 +38,8 @@ public record CreateComicDto(
     string Name,
     int Number,
     Guid[] AuthorIds,
-    int PublicationYear,
-    string Publisher,
+    int? PublicationYear,
+    string? Publisher,
     Guid[] GenreIds,
     string? Description,
     int? PageCount,
@@ -47,7 +47,8 @@ public record CreateComicDto(
     string? ReadingStatus,
     bool IsLiked,
     Guid[]? OrganizerIds,
-    bool IsDigital = false
+    bool IsDigital = false,
+    Guid? BookId = null
 );
 
 public record UpdateComicDto(
@@ -63,7 +64,9 @@ public record UpdateComicDto(
     string? ReadingStatus,
     bool? IsLiked,
     Guid[]? OrganizerIds,
-    bool? IsDigital = null
+    bool? IsDigital = null,
+    Guid? BookId = null,
+    bool RemoveFromBook = false
 );
 
 public record UpdateComicStatusDto(

@@ -39,33 +39,25 @@
         <td>{{ comic.number }}</td>
         <td>
           <span *ngIf="comic.source === 'Standalone'">Avulsa</span>
-          <span *ngIf="comic.source === 'Book'" title="Edição contida em encadernado">📘 {{ comic.bookTitle }}</span>
+          <span *ngIf="comic.source === 'Book'" title="HQ contida em encadernado">📘 {{ comic.bookTitle }}</span>
         </td>
         <td>{{ comic.authorNames.concat(comic.organizerNames).join(', ') }}</td>
         <td>{{ comic.publisher }}</td>
         <td>{{ comic.publicationYear }}</td>
         <td>{{ comic.isDigital ? '💻' : '' }}</td>
         <td>
-          <button *ngIf="comic.source === 'Standalone'; else bookStatus" (click)="cycleStatus(comic)"
-                  [class]="'status-badge ' + (comic.readingStatus || 'null')">
+          <button (click)="cycleStatus(comic)" [class]="'status-badge ' + (comic.readingStatus || 'null')">
             {{ comic.readingStatus || '--' }}
           </button>
-          <ng-template #bookStatus>
-            <span [class]="'status-badge ' + (comic.readingStatus || 'null')">{{ comic.readingStatus || '--' }}</span>
-          </ng-template>
         </td>
         <td>
-          <button *ngIf="comic.source === 'Standalone'; else bookLike" (click)="toggleLike(comic)"
-                  class="btn-like" [class.liked]="comic.isLiked">
+          <button (click)="toggleLike(comic)" class="btn-like" [class.liked]="comic.isLiked">
             {{ comic.isLiked ? '❤️' : '🤍' }}
           </button>
-          <ng-template #bookLike>{{ comic.isLiked ? '❤️' : '' }}</ng-template>
         </td>
         <td>
-          <ng-container *ngIf="comic.source === 'Standalone'">
-            <a [routerLink]="['/comics', comic.id, 'edit']" class="btn-edit">Editar</a>
-            <button (click)="deleteComic(comic)" class="btn-delete">Excluir</button>
-          </ng-container>
+          <a [routerLink]="['/comics', comic.id, 'edit']" class="btn-edit">Editar</a>
+          <button (click)="deleteComic(comic)" class="btn-delete">Excluir</button>
           <a *ngIf="comic.source === 'Book'" [routerLink]="['/books', comic.bookId]" class="btn-detail">Ver livro</a>
         </td>
       </tr>

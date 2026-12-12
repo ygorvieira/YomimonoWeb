@@ -68,12 +68,19 @@ public class ComicRepository(AppDbContext context) : IComicRepository
         foreach (var genre in entity.Genres)
             context.Entry(genre).State = EntityState.Added;
 
+        // Associar a HQ a um livro o torna encadernado (o livro foi anexado como Unchanged).
+        if (entity.Book is { IsTradePaperback: true } book)
+        {
+            context.Entry(book).Property(b => b.IsTradePaperback).IsModified = true;
+            context.Entry(book).Property(b => b.UpdatedAt).IsModified = true;
+        }
+
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         context.ChangeTracker.Clear();
     }
 
-    /// <summary>HQs avulsas do usuário + edições dos livros (não excluídos) do usuário.</summary>
+    /// <summary>HQs avulsas do usuário + HQs dos livros (não excluídos) do usuário.</summary>
     private IQueryable<BookEdition> VisibleTo(Guid userId)
     {
         return context.BookEditions
@@ -83,7 +90,8 @@ public class ComicRepository(AppDbContext context) : IComicRepository
             .Include(e => e.Book!).ThenInclude(b => b.BookAuthors).ThenInclude(ba => ba.Author)
             .Include(e => e.Book!).ThenInclude(b => b.Genres).ThenInclude(bg => bg.Genre)
             .Where(e =>
-                (e.BookId == null && e.UserId == userId && e.DeletedAt == null) ||
-                (e.BookId != null && e.Book!.UserId == userId && e.Book.DeletedAt == null));
+                e.DeletedAt == null &&
+                ((e.BookId == null && e.UserId == userId) ||
+                 (e.BookId != null && e.Book!.UserId == userId && e.Book.DeletedAt == null)));
     }
 }

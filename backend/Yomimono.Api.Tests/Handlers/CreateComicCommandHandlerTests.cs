@@ -1,6 +1,7 @@
 using Moq;
 using Shouldly;
 using Yomimono.Application.Authors.Common;
+using Yomimono.Application.Books.Common;
 using Yomimono.Application.Comics.Commands;
 using Yomimono.Application.Comics.Common;
 using Yomimono.Application.Comics.DTOs;
@@ -14,6 +15,7 @@ public class CreateComicCommandHandlerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
     private readonly Mock<IComicRepository> _comicRepositoryMock = new();
+    private readonly Mock<IBookRepository> _bookRepositoryMock = new();
     private readonly Mock<IAuthorRepository> _authorRepositoryMock = new();
     private readonly Mock<IGenreRepository> _genreRepositoryMock = new();
     private readonly CreateComicCommandHandler _handler;
@@ -23,7 +25,8 @@ public class CreateComicCommandHandlerTests
     public CreateComicCommandHandlerTests()
     {
         _handler = new CreateComicCommandHandler(
-            _comicRepositoryMock.Object, _authorRepositoryMock.Object, _genreRepositoryMock.Object);
+            _comicRepositoryMock.Object, _bookRepositoryMock.Object,
+            _authorRepositoryMock.Object, _genreRepositoryMock.Object);
 
         var (author, _) = Author.Create("Neil Gaiman");
         _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
@@ -58,6 +61,39 @@ public class CreateComicCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WithBook_ShouldRequireOnlyNameAndNumber_InheritRest_AndMarkBookAsTradePaperback()
+    {
+        var book = ComicTestData.Book(UserId, "Coletânea", isTradePaperback: false);
+        _bookRepositoryMock.Setup(r => r.GetByIdAsync(book.Id, UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(book);
+        var dto = new CreateComicDto("Batman", 1, [], null, null, [], null, null, null, null, false, null, BookId: book.Id);
+
+        var result = await _handler.Handle(new CreateComicCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data!.Source.ShouldBe(ComicSources.Book);
+        result.Data.BookId.ShouldBe(book.Id);
+        result.Data.Publisher.ShouldBe("DC Comics");
+        result.Data.PublicationYear.ShouldBe(1987);
+        result.Data.AuthorIds.ShouldBe(book.BookAuthors.Select(a => a.AuthorId).ToArray());
+        result.Data.ReadingStatus.ShouldBe("Lido");
+        book.IsTradePaperback.ShouldBeTrue();
+        _comicRepositoryMock.Verify(r => r.AddAsync(It.Is<BookEdition>(e => e.BookId == book.Id), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_UnknownBook_ShouldReturnInvalidResult()
+    {
+        var dto = ValidDto() with { BookId = Guid.NewGuid() };
+
+        var result = await _handler.Handle(new CreateComicCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.Messages.ShouldContain("Livro não encontrado.");
+        _comicRepositoryMock.Verify(r => r.AddAsync(It.IsAny<BookEdition>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_UnknownGenre_ShouldReturnInvalidResult()
     {
         var dto = ValidDto() with { GenreIds = [Guid.NewGuid()] };
@@ -79,7 +115,7 @@ public class CreateComicCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WithoutAuthorsOrOrganizers_ShouldReturnInvalidResult()
+    public async Task Handle_StandaloneWithoutAuthorsOrOrganizers_ShouldReturnInvalidResult()
     {
         var dto = ValidDto() with { AuthorIds = [], OrganizerIds = null };
 
@@ -99,9 +135,19 @@ public class CreateComicCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_MissingPublisher_ShouldReturnInvalidResult()
+    public async Task Handle_StandaloneMissingPublisher_ShouldReturnInvalidResult()
     {
         var dto = ValidDto() with { Publisher = "" };
+
+        var result = await _handler.Handle(new CreateComicCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_StandaloneMissingYear_ShouldReturnInvalidResult()
+    {
+        var dto = ValidDto() with { PublicationYear = null };
 
         var result = await _handler.Handle(new CreateComicCommand(dto, UserId), CancellationToken.None);
 

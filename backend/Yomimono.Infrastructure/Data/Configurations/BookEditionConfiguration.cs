@@ -33,12 +33,6 @@ public class BookEditionConfiguration : IEntityTypeConfiguration<BookEdition>
         builder.Property(e => e.ReadingStatus)
             .HasMaxLength(20);
 
-        builder.Property(e => e.IsLiked)
-            .HasDefaultValue(false);
-
-        builder.Property(e => e.IsDigital)
-            .HasDefaultValue(false);
-
         builder.HasOne(e => e.Book)
             .WithMany(b => b.BookEditions)
             .HasForeignKey(e => e.BookId)

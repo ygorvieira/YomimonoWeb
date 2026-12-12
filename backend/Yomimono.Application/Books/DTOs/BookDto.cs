@@ -1,6 +1,6 @@
 namespace Yomimono.Application.Books.DTOs;
 
-public record BookEditionDto(string Name, int Number);
+public record BookEditionDto(string Name, int Number, Guid? Id = null);
 
 public record BookDto(
     Guid Id,

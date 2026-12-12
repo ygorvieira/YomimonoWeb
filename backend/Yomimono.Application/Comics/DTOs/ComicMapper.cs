@@ -4,35 +4,38 @@ namespace Yomimono.Application.Comics.DTOs;
 
 public static class ComicMapper
 {
-    /// <summary>Edições de encadernado herdam do livro autores, gêneros, editora, ano, capa, status e flags.</summary>
+    /// <summary>
+    /// Valores efetivos da HQ: os próprios e, numa HQ de encadernado, os do livro onde a HQ não tem valor.
+    /// Autores/organizadores e gêneros são herdados como conjunto; descrição e páginas não são herdadas.
+    /// </summary>
     public static ComicDto ToDto(BookEdition edition)
     {
-        if (edition.IsStandalone)
-        {
-            var authors = edition.Authors.Where(a => a.Role == "Author").ToArray();
-            var organizers = edition.Authors.Where(a => a.Role == "Organizer").ToArray();
-            return new ComicDto(
-                edition.Id, edition.Name, edition.Number, ComicSources.Standalone, null, null,
-                authors.Select(a => a.AuthorId).ToArray(), authors.Select(a => a.Author?.Name ?? "").ToArray(),
-                organizers.Select(a => a.AuthorId).ToArray(), organizers.Select(a => a.Author?.Name ?? "").ToArray(),
-                edition.PublicationYear, edition.Publisher,
-                edition.Genres.Select(g => g.GenreId).ToArray(), edition.Genres.Select(g => g.Genre?.Name ?? "").ToArray(),
-                edition.Description, edition.PageCount, edition.CoverUrl,
-                edition.ReadingStatus, edition.IsLiked, edition.IsDigital,
-                edition.CreatedAt, edition.UpdatedAt);
-        }
+        var book = edition.IsStandalone ? null : edition.Book;
 
-        var book = edition.Book!;
-        var bookAuthors = book.BookAuthors.Where(a => a.Role == "Author").ToArray();
-        var bookOrganizers = book.BookAuthors.Where(a => a.Role == "Organizer").ToArray();
+        var authorLinks = edition.Authors.Any() || book is null
+            ? edition.Authors.Select(a => (a.AuthorId, a.Role, Name: a.Author?.Name))
+            : book.BookAuthors.Select(a => (a.AuthorId, a.Role, Name: a.Author?.Name));
+        var authors = authorLinks.Where(a => a.Role == "Author").ToArray();
+        var organizers = authorLinks.Where(a => a.Role == "Organizer").ToArray();
+
+        var genres = edition.Genres.Any() || book is null
+            ? edition.Genres.Select(g => (g.GenreId, Name: g.Genre?.Name)).ToArray()
+            : book.Genres.Select(g => (g.GenreId, Name: g.Genre?.Name)).ToArray();
+
         return new ComicDto(
-            edition.Id, edition.Name, edition.Number, ComicSources.Book, book.Id, book.Title,
-            bookAuthors.Select(a => a.AuthorId).ToArray(), bookAuthors.Select(a => a.Author?.Name ?? "").ToArray(),
-            bookOrganizers.Select(a => a.AuthorId).ToArray(), bookOrganizers.Select(a => a.Author?.Name ?? "").ToArray(),
-            book.PublicationYear, book.Publisher,
-            book.Genres.Select(g => g.GenreId).ToArray(), book.Genres.Select(g => g.Genre?.Name ?? "").ToArray(),
-            null, null, book.CoverUrl,
-            book.ReadingStatus, book.IsLiked, book.IsDigital,
+            edition.Id, edition.Name, edition.Number,
+            book is null ? ComicSources.Standalone : ComicSources.Book,
+            book?.Id, book?.Title,
+            authors.Select(a => a.AuthorId).ToArray(), authors.Select(a => a.Name ?? "").ToArray(),
+            organizers.Select(a => a.AuthorId).ToArray(), organizers.Select(a => a.Name ?? "").ToArray(),
+            edition.PublicationYear ?? book?.PublicationYear,
+            edition.Publisher ?? book?.Publisher,
+            genres.Select(g => g.GenreId).ToArray(), genres.Select(g => g.Name ?? "").ToArray(),
+            edition.Description, edition.PageCount,
+            edition.CoverUrl ?? book?.CoverUrl,
+            edition.ReadingStatus ?? book?.ReadingStatus,
+            edition.IsLiked ?? book?.IsLiked ?? false,
+            edition.IsDigital ?? book?.IsDigital ?? false,
             edition.CreatedAt, edition.UpdatedAt);
     }
 }
