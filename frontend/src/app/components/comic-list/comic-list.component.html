@@ -35,7 +35,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let comic of comics">
-        <td>{{ comic.name }}</td>
+        <td><div class="title-cell"><app-cover-thumb [url]="comic.coverUrl" [alt]="'Capa de ' + comic.name" /><span>{{ comic.name }}</span></div></td>
         <td>{{ comic.number }}</td>
         <td>
           <span *ngIf="comic.source === 'Standalone'">Avulsa</span>

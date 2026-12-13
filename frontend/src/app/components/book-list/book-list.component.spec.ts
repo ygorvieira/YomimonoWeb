@@ -79,4 +79,34 @@ describe('BookListComponent', () => {
 
     expect(book.readingStatus).toBe('Lendo');
   });
+  it('should show a cover thumbnail left of the title, with the placeholder when there is no cover', () => {
+    const base: Book = {
+      id: '1', title: 'Dom Casmurro', authorIds: ['a1'], authorNames: ['Machado de Assis'],
+      organizerIds: [], organizerNames: [],
+      publicationYear: 1899, publisher: 'Garnier',
+      genreIds: ['g1'], genreNames: ['Romance'], pageCount: 256,
+      description: null, coverUrl: 'https://example.com/dom.jpg', readingStatus: null, isLiked: false,
+      isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+    };
+
+    fixture.detectChanges();
+    const req = httpMock.expectOne(r => r.url === `${(service as any).apiUrl}`);
+    req.flush({
+      valid: true, messages: [], statusCode: 200,
+      data: {
+        items: [base, { ...base, id: '2', title: 'Sem Capa', coverUrl: null }],
+        totalCount: 2, pageNumber: 1, pageSize: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false
+      }
+    });
+    fixture.detectChanges();
+
+    const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
+    const firstCell = (row: HTMLElement) => row.querySelector('td') as HTMLElement;
+    const thumb = (row: HTMLElement) => firstCell(row).querySelector('img.cover-thumb') as HTMLImageElement;
+
+    expect(thumb(rows[0]).getAttribute('src')).toBe('https://example.com/dom.jpg');
+    expect(thumb(rows[0]).getAttribute('alt')).toBe('Capa de Dom Casmurro');
+    expect(firstCell(rows[0]).textContent).toContain('Dom Casmurro');
+    expect(thumb(rows[1]).getAttribute('src')).toBe('cover-placeholder.svg');
+  });
 });

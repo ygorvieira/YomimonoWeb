@@ -106,6 +106,9 @@ table { width: 100%; border-collapse: collapse; margin-top: 16px; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid #ddd; }
 th { background: #f8f9fa; }
 
+.title-cell { display: flex; align-items: center; gap: 10px; }
+.cover-thumb { width: 40px; height: 60px; flex-shrink: 0; object-fit: cover; border-radius: 3px; background: #ecf0f1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+
 .loading, .empty { padding: 20px; text-align: center; color: #7f8c8d; }
 .error { padding: 12px; background: #fce4e4; color: #e74c3c; border-radius: 4px; margin: 12px 0; }
 .success { padding: 12px; background: #d4edda; color: #155724; border-radius: 4px; margin: 12px 0; }

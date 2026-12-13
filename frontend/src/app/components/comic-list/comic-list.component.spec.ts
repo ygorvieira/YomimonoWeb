@@ -99,6 +99,23 @@ describe('ComicListComponent', () => {
     expect(component.comics[0].isLiked).toBeTrue();
   });
 
+  it('should show a cover thumbnail left of the name, with the placeholder when there is no cover', () => {
+    fixture.detectChanges();
+    flushList([
+      comic({ id: 'e1', name: 'Batman', number: 404, source: 'Book', bookId: 'b1', bookTitle: 'Batman: Ano Um', coverUrl: 'https://example.com/batman.jpg' }),
+      comic({})
+    ]);
+
+    const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
+    const firstCell = (row: HTMLElement) => row.querySelector('td') as HTMLElement;
+    const thumb = (row: HTMLElement) => firstCell(row).querySelector('img.cover-thumb') as HTMLImageElement;
+
+    expect(thumb(rows[0]).getAttribute('src')).toBe('https://example.com/batman.jpg');
+    expect(thumb(rows[0]).getAttribute('alt')).toBe('Capa de Batman');
+    expect(firstCell(rows[0]).textContent).toContain('Batman');
+    expect(thumb(rows[1]).getAttribute('src')).toBe('cover-placeholder.svg');
+  });
+
   it('should reload from first page when source filter changes', () => {
     fixture.detectChanges();
     flushList([]);

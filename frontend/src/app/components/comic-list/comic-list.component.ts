@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ComicService } from '../../services/comic.service';
 import { Comic, ComicSource } from '../../models/comic.model';
+import { CoverThumbComponent } from '../cover-thumb/cover-thumb.component';
 
 @Component({
   selector: 'app-comic-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, CoverThumbComponent],
   templateUrl: './comic-list.component.html'
 })
 export class ComicListComponent implements OnInit {
