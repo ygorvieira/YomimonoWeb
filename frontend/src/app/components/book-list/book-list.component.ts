@@ -8,11 +8,12 @@ import { GenreService } from '../../services/genre.service';
 import { Book } from '../../models/book.model';
 import { Author } from '../../models/author.model';
 import { Genre } from '../../models/genre.model';
+import { CoverThumbComponent } from '../cover-thumb/cover-thumb.component';
 
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, CoverThumbComponent],
   templateUrl: './book-list.component.html'
 })
 export class BookListComponent implements OnInit {
