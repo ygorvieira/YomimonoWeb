@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ComicService } from '../../services/comic.service';
+import { BookService } from '../../services/book.service';
 import { AuthorService } from '../../services/author.service';
 import { GenreService } from '../../services/genre.service';
 import { AuthService } from '../../services/auth.service';
-import { CreateComicDto } from '../../models/comic.model';
+import { CreateComicDto, UpdateComicDto } from '../../models/comic.model';
 import { Author } from '../../models/author.model';
 import { Genre } from '../../models/genre.model';
 
@@ -18,10 +19,15 @@ import { Genre } from '../../models/genre.model';
 })
 export class ComicFormComponent implements OnInit {
   isEditMode = false;
-  /** Edições de encadernados não são editáveis aqui: são alteradas pelo formulário do livro. */
-  readOnly = false;
-  bookId: string | null = null;
   comicId: string | null = null;
+
+  /** Livro (encadernado) ao qual a HQ pertence. Com livro, os campos vazios herdam dele. */
+  selectedBook: BookOption | null = null;
+  /** Livro da HQ ao carregar, para saber se o vínculo mudou. */
+  private originalBookId: string | null = null;
+  bookSearchTerm = '';
+  bookResults: BookOption[] = [];
+  bookDropdownOpen = false;
   loading = false;
   submitting = false;
   errorMessage = '';
@@ -44,7 +50,7 @@ export class ComicFormComponent implements OnInit {
     name: '',
     number: 1,
     authorIds: [],
-    publicationYear: new Date().getFullYear(),
+    publicationYear: null,
     publisher: '',
     genreIds: [],
     description: null,
@@ -60,6 +66,7 @@ export class ComicFormComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private comicService: ComicService,
+    private bookService: BookService,
     private authorService: AuthorService,
     private genreService: GenreService,
     private authService: AuthService
@@ -89,17 +96,13 @@ export class ComicFormComponent implements OnInit {
       next: (result) => {
         if (!result.valid) {
           this.errorMessage = result.messages?.join(', ') || 'HQ não encontrada.';
-        } else if (result.data.source !== 'Standalone') {
-          this.readOnly = true;
-          this.bookId = result.data.bookId ?? null;
-          this.errorMessage = 'Esta HQ é uma edição de encadernado e deve ser alterada pelo livro.';
         } else {
           const comic = result.data;
           this.model = {
             name: comic.name,
             number: comic.number,
             authorIds: [...(comic.authorIds ?? [])],
-            publicationYear: comic.publicationYear ?? new Date().getFullYear(),
+            publicationYear: comic.publicationYear ?? null,
             publisher: comic.publisher ?? '',
             genreIds: [...(comic.genreIds ?? [])],
             description: comic.description ?? null,
@@ -111,6 +114,10 @@ export class ComicFormComponent implements OnInit {
             isDigital: comic.isDigital
           };
           this.hasOrganizers = (comic.organizerIds?.length ?? 0) > 0;
+          if (comic.source === 'Book' && comic.bookId) {
+            this.selectedBook = { id: comic.bookId, title: comic.bookTitle ?? '' };
+            this.originalBookId = comic.bookId;
+          }
         }
         this.loading = false;
       },
@@ -140,6 +147,30 @@ export class ComicFormComponent implements OnInit {
     if (this.authorDropdownOpen && !target.closest('.author-select')) this.authorDropdownOpen = false;
     if (this.organizerDropdownOpen && !target.closest('.organizer-select')) this.organizerDropdownOpen = false;
     if (this.genreDropdownOpen && !target.closest('.genre-select')) this.genreDropdownOpen = false;
+    if (this.bookDropdownOpen && !target.closest('.book-select')) this.bookDropdownOpen = false;
+  }
+
+  searchBooks(): void {
+    const term = this.bookSearchTerm.trim();
+    this.bookService.getAll(undefined, undefined, undefined, term || undefined, 1, 20).subscribe({
+      next: (result) => {
+        if (result.valid) {
+          this.bookResults = result.data.items.map(b => ({ id: b.id, title: b.title }));
+          this.bookDropdownOpen = true;
+        }
+      },
+      error: (err) => this.errorMessage = err.error?.messages?.join(', ') || 'Erro ao buscar livros.'
+    });
+  }
+
+  selectBook(book: BookOption): void {
+    this.selectedBook = { id: book.id, title: book.title };
+    this.bookDropdownOpen = false;
+    this.bookSearchTerm = '';
+  }
+
+  clearBook(): void {
+    this.selectedBook = null;
   }
 
   private toggle(list: string[], id: string): string[] {
@@ -175,18 +206,28 @@ export class ComicFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.readOnly) return;
     this.submitting = true;
     this.errorMessage = '';
     this.successMessage = '';
 
     const payload: CreateComicDto = { ...this.model };
     if (!payload.pageCount) payload.pageCount = null;
+    if (!payload.publicationYear) payload.publicationYear = null;
+    if (!payload.publisher?.trim()) payload.publisher = null;
     if (!this.hasOrganizers || (payload.organizerIds ?? []).length === 0) payload.organizerIds = null;
 
-    const request$ = this.isEditMode && this.comicId
-      ? this.comicService.update(this.comicId, payload)
-      : this.comicService.create(payload);
+    let request$;
+    if (this.isEditMode && this.comicId) {
+      const changedBook = this.selectedBook && this.selectedBook.id !== this.originalBookId;
+      const dto: UpdateComicDto = {
+        ...payload,
+        bookId: changedBook ? this.selectedBook!.id : null,
+        removeFromBook: !!this.originalBookId && !this.selectedBook
+      };
+      request$ = this.comicService.update(this.comicId, dto);
+    } else {
+      request$ = this.comicService.create({ ...payload, bookId: this.selectedBook?.id ?? null });
+    }
     const successText = this.isEditMode ? 'HQ atualizada com sucesso!' : 'HQ cadastrada com sucesso!';
 
     request$.subscribe({
@@ -205,4 +246,9 @@ export class ComicFormComponent implements OnInit {
       }
     });
   }
+}
+
+interface BookOption {
+  id: string;
+  title: string;
 }

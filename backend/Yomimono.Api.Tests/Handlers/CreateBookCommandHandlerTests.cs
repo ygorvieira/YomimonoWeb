@@ -132,7 +132,7 @@ public class CreateBookCommandHandlerTests
 
         result.Valid.ShouldBeTrue();
         result.Data.IsTradePaperback.ShouldBeTrue();
-        result.Data.Editions.ShouldBe([new("1ª Edição", 1)]);
+        result.Data.Editions.Select(e => (e.Name, e.Number)).ShouldBe([("1ª Edição", 1)]);
     }
 
     [Fact]

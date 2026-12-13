@@ -108,7 +108,7 @@ public class Book : BaseEntity
         int? pageCount, string? description, string? coverUrl,
         string? readingStatus, bool? isLiked,
         IEnumerable<Guid>? organizerIds = null,
-        bool? isTradePaperback = null, IEnumerable<(string Name, int Number)>? editions = null,
+        bool? isTradePaperback = null, IEnumerable<(string Name, int Number, Guid? Id)>? editions = null,
         bool? isDigital = null)
     {
         if (title is not null)
@@ -187,14 +187,48 @@ public class Book : BaseEntity
         }
 
         if (editions is not null)
-        {
-            BookEditions.Clear();
-            foreach (var edition in editions)
-                BookEditions.Add(new BookEdition(this, edition.Name, edition.Number));
-        }
+            SyncEditions(editions);
 
         UpdatedAt = DateTime.UtcNow;
         return null;
+    }
+
+    /// <summary>
+    /// Sincroniza as edições com a lista do formulário preservando as existentes (ID e dados próprios):
+    /// casa por ID ou, sem ID, por nome e número; cria as novas e exclui logicamente as ausentes.
+    /// </summary>
+    private void SyncEditions(IEnumerable<(string Name, int Number, Guid? Id)> editions)
+    {
+        var current = BookEditions.Where(e => e.DeletedAt == null).ToList();
+        var kept = new HashSet<BookEdition>();
+
+        foreach (var (name, number, id) in editions)
+        {
+            var match = (id is null ? null : current.FirstOrDefault(e => e.Id == id && !kept.Contains(e)))
+                        ?? current.FirstOrDefault(e => !kept.Contains(e) && e.Name == name && e.Number == number);
+            if (match is not null)
+            {
+                match.Rename(name, number);
+                kept.Add(match);
+            }
+            else
+            {
+                var edition = new BookEdition(this, name, number);
+                BookEditions.Add(edition);
+                kept.Add(edition);
+            }
+        }
+
+        foreach (var removed in current.Where(e => !kept.Contains(e)))
+            removed.Delete();
+    }
+
+    public void MarkAsTradePaperback()
+    {
+        if (IsTradePaperback)
+            return;
+        IsTradePaperback = true;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public void UpdateStatus(string? readingStatus, bool? isLiked)

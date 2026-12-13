@@ -57,7 +57,7 @@ describe('ComicListComponent', () => {
     expect(text).toContain('Avulsa');
   });
 
-  it('should only offer edit/delete for standalone comics and link book editions to the book', () => {
+  it('should offer edit/delete for every comic and link book editions to the book', () => {
     fixture.detectChanges();
     flushList([
       comic({ id: 'e1', name: 'Batman', number: 404, source: 'Book', bookId: 'b1', bookTitle: 'Batman: Ano Um' }),
@@ -65,11 +65,38 @@ describe('ComicListComponent', () => {
     ]);
 
     const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
-    expect(rows[0].querySelector('.btn-edit')).toBeNull();
-    expect(rows[0].querySelector('.btn-delete')).toBeNull();
+    expect(rows[0].querySelector('.btn-edit')?.getAttribute('href')).toBe('/comics/e1/edit');
+    expect(rows[0].querySelector('.btn-delete')).not.toBeNull();
     expect(rows[0].querySelector('a.btn-detail')?.getAttribute('href')).toBe('/books/b1');
     expect(rows[1].querySelector('.btn-edit')?.getAttribute('href')).toBe('/comics/c1/edit');
     expect(rows[1].querySelector('.btn-delete')).not.toBeNull();
+    expect(rows[1].querySelector('a.btn-detail')).toBeNull();
+  });
+
+  it('should delete comic from a book after confirmation', () => {
+    const confirmSpy = spyOn(window, 'confirm').and.returnValue(true);
+    fixture.detectChanges();
+    flushList([comic({ id: 'e1', source: 'Book', bookId: 'b1', bookTitle: 'Encadernado' })]);
+
+    component.deleteComic(component.comics[0]);
+
+    expect(confirmSpy.calls.mostRecent().args[0]).toContain('Encadernado');
+    const req = httpMock.expectOne(`${apiUrl}/e1`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ valid: true, data: true, messages: [], statusCode: 200 });
+    expect(component.comics.length).toBe(0);
+  });
+
+  it('should toggle like of comic from a book', () => {
+    fixture.detectChanges();
+    flushList([comic({ id: 'e1', source: 'Book', bookId: 'b1' })]);
+
+    component.toggleLike(component.comics[0]);
+
+    const req = httpMock.expectOne(`${apiUrl}/e1/status`);
+    expect(req.request.body).toEqual({ isLiked: true });
+    req.flush({ valid: true, data: comic({ id: 'e1', isLiked: true }), messages: [], statusCode: 200 });
+    expect(component.comics[0].isLiked).toBeTrue();
   });
 
   it('should reload from first page when source filter changes', () => {

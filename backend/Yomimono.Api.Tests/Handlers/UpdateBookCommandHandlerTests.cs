@@ -96,6 +96,6 @@ public class UpdateBookCommandHandlerTests
 
         result.Valid.ShouldBeTrue();
         result.Data.IsTradePaperback.ShouldBeTrue();
-        result.Data.Editions.ShouldBe([new("2ª Edição", 2)]);
+        result.Data.Editions.Select(e => (e.Name, e.Number)).ShouldBe([("2ª Edição", 2)]);
     }
 }

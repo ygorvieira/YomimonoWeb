@@ -35,7 +35,7 @@ public class DeleteComicCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_BookEdition_ShouldReturnBadRequest()
+    public async Task Handle_BookEdition_ShouldSoftDelete()
     {
         var edition = ComicTestData.FromBook(UserId);
         _repositoryMock.Setup(r => r.GetByIdAsync(edition.Id, UserId, It.IsAny<CancellationToken>()))
@@ -43,9 +43,9 @@ public class DeleteComicCommandHandlerTests
 
         var result = await _handler.Handle(new DeleteComicCommand(edition.Id, UserId), CancellationToken.None);
 
-        result.Valid.ShouldBeFalse();
-        result.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        edition.DeletedAt.ShouldBeNull();
+        result.Valid.ShouldBeTrue();
+        edition.DeletedAt.ShouldNotBeNull();
+        _repositoryMock.Verify(r => r.UpdateAsync(edition, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

@@ -51,6 +51,28 @@ public class GetAllComicsQueryHandlerTests
     }
 
     [Fact]
+    public async Task Handle_BookEditionWithOwnData_ShouldOverrideOnlyFilledFields()
+    {
+        var edition = ComicTestData.FromBook(UserId);
+        var ownGenre = Guid.NewGuid();
+        edition.UpdateDetails(null, null, null, 2001, "Panini", [ownGenre], 24, "Própria", null, null, false).ShouldBeNull();
+        _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, null, null, 1, 50, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<BookEdition>([edition], 1, 1, 50, 1, false, false));
+
+        var item = (await _handler.Handle(new GetAllComicsQuery(UserId), CancellationToken.None)).Data!.Items.Single();
+
+        item.PublicationYear.ShouldBe(2001);
+        item.Publisher.ShouldBe("Panini");
+        item.GenreIds.ShouldBe([ownGenre]);
+        item.Description.ShouldBe("Própria");
+        item.PageCount.ShouldBe(24);
+        item.IsLiked.ShouldBeFalse();
+        item.AuthorIds.ShouldBe(edition.Book!.BookAuthors.Select(a => a.AuthorId).ToArray());
+        item.CoverUrl.ShouldBe("http://capa");
+        item.ReadingStatus.ShouldBe("Lido");
+    }
+
+    [Fact]
     public async Task Handle_ShouldForwardFilters()
     {
         _repositoryMock.Setup(r => r.GetAllPagedAsync(UserId, "bat", ComicSources.Book, 2, 10, It.IsAny<CancellationToken>()))

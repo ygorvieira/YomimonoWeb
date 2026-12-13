@@ -1,6 +1,8 @@
 export interface BookEditionDto {
   name: string;
   number: number;
+  /** Preserva a edição (e seus dados próprios de HQ) ao atualizar o livro. */
+  id?: string | null;
 }
 
 export interface Book {

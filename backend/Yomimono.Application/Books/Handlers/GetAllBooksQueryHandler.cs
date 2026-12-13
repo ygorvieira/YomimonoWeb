@@ -42,7 +42,7 @@ public class GetAllBooksQueryHandler(IBookRepository repository)
             book.Description, book.PageCount, book.CoverUrl,
             book.ReadingStatus, book.IsLiked, book.ReReadCount,
             book.IsTradePaperback,
-            book.BookEditions.Select(e => new BookEditionDto(e.Name, e.Number)).ToArray(),
+            book.BookEditions.Where(e => e.DeletedAt == null).Select(e => new BookEditionDto(e.Name, e.Number, e.Id)).ToArray(),
             book.IsDigital,
             book.CreatedAt, book.UpdatedAt
         );

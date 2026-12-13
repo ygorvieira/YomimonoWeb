@@ -61,7 +61,7 @@ public class UpdateBookCommandHandler(
             request.Book.Description, request.Book.CoverUrl,
             request.Book.ReadingStatus, request.Book.IsLiked,
             request.Book.OrganizerIds,
-            request.Book.IsTradePaperback, request.Book.Editions?.Select(e => (e.Name, e.Number)).ToArray(),
+            request.Book.IsTradePaperback, request.Book.Editions?.Select(e => (e.Name, e.Number, e.Id)).ToArray(),
             request.Book.IsDigital
         );
 
@@ -87,7 +87,7 @@ public class UpdateBookCommandHandler(
             book.Genres.Select(bg => bg.Genre?.Name ?? "").ToArray(),
             book.Description, book.PageCount, book.CoverUrl,
             book.ReadingStatus, book.IsLiked, book.ReReadCount,
-            book.IsTradePaperback, book.BookEditions.Select(e => new BookEditionDto(e.Name, e.Number)).ToArray(), book.IsDigital,
+            book.IsTradePaperback, book.BookEditions.Where(e => e.DeletedAt == null).Select(e => new BookEditionDto(e.Name, e.Number, e.Id)).ToArray(), book.IsDigital,
             book.CreatedAt, book.UpdatedAt
         );
     }

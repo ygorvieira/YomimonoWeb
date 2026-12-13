@@ -14,8 +14,6 @@ public class UpdateComicStatusCommandHandler(IComicRepository repository)
         var comic = await repository.GetByIdAsync(request.Id, request.UserId, cancellationToken);
         if (comic is null)
             return Result<ComicDto>.NotFound(ComicMessages.NotFound);
-        if (!comic.IsStandalone)
-            return Result<ComicDto>.Failure(ComicMessages.BookEditionReadOnly);
 
         comic.UpdateStatus(request.Status.ReadingStatus, request.Status.IsLiked);
         await repository.UpdateAsync(comic, cancellationToken);
