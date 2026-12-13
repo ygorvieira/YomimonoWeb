@@ -235,6 +235,10 @@ namespace Yomimono.Infrastructure.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("Subtitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -245,6 +249,9 @@ namespace Yomimono.Infrastructure.Data.Migrations
 
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("Volume")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

@@ -175,4 +175,76 @@ public class CreateBookCommandHandlerTests
         result.Valid.ShouldBeFalse();
         _bookRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Book>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    private void SetupValidAuthorAndGenre()
+    {
+        var (author, _) = Author.Create("Kentaro Miura");
+        _genreRepositoryMock.Setup(r => r.GetByIdAsync(_genreId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Genre.Create("Mangá"));
+        _authorRepositoryMock.Setup(r => r.GetByIdAsync(_authorId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(author);
+    }
+
+    [Fact]
+    public async Task Handle_WithSubtitleAndVolume_ShouldReturnThem()
+    {
+        SetupValidAuthorAndGenre();
+        var dto = new CreateBookDto(
+            "Berserk", [_authorId], 1990, "Panini", [_genreId], null, 220, null, null, false, null,
+            Subtitle: "O Guerreiro Negro", Volume: 1);
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data.ShouldNotBeNull();
+        result.Data.Subtitle.ShouldBe("O Guerreiro Negro");
+        result.Data.Volume.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Handle_WithoutSubtitleAndVolume_ShouldReturnNulls()
+    {
+        SetupValidAuthorAndGenre();
+        var dto = new CreateBookDto(
+            "Berserk", [_authorId], 1990, "Panini", [_genreId], null, 220, null, null, false, null,
+            Subtitle: "   ");
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data.ShouldNotBeNull();
+        result.Data.Subtitle.ShouldBeNull();
+        result.Data.Volume.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task Handle_VolumeNotPositive_ShouldReturnInvalidResult(int volume)
+    {
+        SetupValidAuthorAndGenre();
+        var dto = new CreateBookDto(
+            "Berserk", [_authorId], 1990, "Panini", [_genreId], null, 220, null, null, false, null,
+            Volume: volume);
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.Messages.ShouldContain("O volume deve ser maior que zero.");
+        _bookRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Book>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_SubtitleTooLong_ShouldReturnInvalidResult()
+    {
+        SetupValidAuthorAndGenre();
+        var dto = new CreateBookDto(
+            "Berserk", [_authorId], 1990, "Panini", [_genreId], null, 220, null, null, false, null,
+            Subtitle: new string('a', 201));
+
+        var result = await _handler.Handle(new CreateBookCommand(dto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.Messages.ShouldContain("O subtítulo deve ter no máximo 200 caracteres.");
+    }
 }

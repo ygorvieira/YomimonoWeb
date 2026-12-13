@@ -23,7 +23,9 @@ public record BookDto(
     BookEditionDto[] Editions,
     bool IsDigital,
     DateTime CreatedAt,
-    DateTime UpdatedAt
+    DateTime UpdatedAt,
+    string? Subtitle = null,
+    int? Volume = null
 );
 
 public record CreateBookDto(
@@ -40,7 +42,9 @@ public record CreateBookDto(
     Guid[]? OrganizerIds,
     bool IsTradePaperback = false,
     BookEditionDto[]? Editions = null,
-    bool IsDigital = false
+    bool IsDigital = false,
+    string? Subtitle = null,
+    int? Volume = null
 );
 
 public record UpdateBookDto(
@@ -57,7 +61,9 @@ public record UpdateBookDto(
     Guid[]? OrganizerIds,
     bool? IsTradePaperback = null,
     BookEditionDto[]? Editions = null,
-    bool? IsDigital = null
+    bool? IsDigital = null,
+    string? Subtitle = null,
+    int? Volume = null
 );
 
 public record UpdateBookStatusDto(

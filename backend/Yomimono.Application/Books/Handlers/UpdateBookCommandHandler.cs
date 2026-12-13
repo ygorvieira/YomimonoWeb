@@ -62,7 +62,8 @@ public class UpdateBookCommandHandler(
             request.Book.ReadingStatus, request.Book.IsLiked,
             request.Book.OrganizerIds,
             request.Book.IsTradePaperback, request.Book.Editions?.Select(e => (e.Name, e.Number, e.Id)).ToArray(),
-            request.Book.IsDigital
+            request.Book.IsDigital,
+            request.Book.Subtitle, request.Book.Volume
         );
 
         if (error is not null)
@@ -88,7 +89,8 @@ public class UpdateBookCommandHandler(
             book.Description, book.PageCount, book.CoverUrl,
             book.ReadingStatus, book.IsLiked, book.ReReadCount,
             book.IsTradePaperback, book.BookEditions.Where(e => e.DeletedAt == null).Select(e => new BookEditionDto(e.Name, e.Number, e.Id)).ToArray(), book.IsDigital,
-            book.CreatedAt, book.UpdatedAt
+            book.CreatedAt, book.UpdatedAt,
+            book.Subtitle, book.Volume
         );
     }
 }
