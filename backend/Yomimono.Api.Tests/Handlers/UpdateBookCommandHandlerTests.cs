@@ -98,4 +98,85 @@ public class UpdateBookCommandHandlerTests
         result.Data.IsTradePaperback.ShouldBeTrue();
         result.Data.Editions.Select(e => (e.Name, e.Number)).ShouldBe([("2ª Edição", 2)]);
     }
+
+    private Book NewBook(string? subtitle = null, int? volume = null)
+    {
+        var (book, _) = Book.Create(UserId,
+            "Berserk", [_authorId],
+            1990, "Panini", [_genreId], 220, null, null, null, false,
+            subtitle: subtitle, volume: volume
+        );
+        _bookRepositoryMock.Setup(r => r.GetByIdAsync(book!.Id, UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(book);
+        return book!;
+    }
+
+    [Fact]
+    public async Task Handle_UpdateSubtitleAndVolume_ShouldUpdateFields()
+    {
+        var book = NewBook();
+
+        var updateDto = new UpdateBookDto(null, null, null, null, null, null, null, null, null, null, null,
+            Subtitle: "O Guerreiro Negro", Volume: 2);
+        var result = await _handler.Handle(new UpdateBookCommand(book.Id, updateDto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data.ShouldNotBeNull();
+        result.Data.Subtitle.ShouldBe("O Guerreiro Negro");
+        result.Data.Volume.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Handle_NullSubtitleAndVolume_ShouldKeepCurrentValues()
+    {
+        var book = NewBook("O Guerreiro Negro", 3);
+
+        var updateDto = new UpdateBookDto("Berserk Deluxe", null, null, null, null, null, null, null, null, null, null);
+        var result = await _handler.Handle(new UpdateBookCommand(book.Id, updateDto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data.ShouldNotBeNull();
+        result.Data.Subtitle.ShouldBe("O Guerreiro Negro");
+        result.Data.Volume.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Handle_EmptySubtitleAndZeroVolume_ShouldClearFields()
+    {
+        var book = NewBook("O Guerreiro Negro", 3);
+
+        var updateDto = new UpdateBookDto(null, null, null, null, null, null, null, null, null, null, null,
+            Subtitle: "", Volume: 0);
+        var result = await _handler.Handle(new UpdateBookCommand(book.Id, updateDto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeTrue();
+        result.Data.ShouldNotBeNull();
+        result.Data.Subtitle.ShouldBeNull();
+        result.Data.Volume.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Handle_NegativeVolume_ShouldReturnInvalidResult()
+    {
+        var book = NewBook(volume: 3);
+
+        var updateDto = new UpdateBookDto(null, null, null, null, null, null, null, null, null, null, null, Volume: -1);
+        var result = await _handler.Handle(new UpdateBookCommand(book.Id, updateDto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.Messages.ShouldContain("O volume deve ser maior que zero.");
+    }
+
+    [Fact]
+    public async Task Handle_SubtitleTooLong_ShouldReturnInvalidResult()
+    {
+        var book = NewBook();
+
+        var updateDto = new UpdateBookDto(null, null, null, null, null, null, null, null, null, null, null,
+            Subtitle: new string('a', 201));
+        var result = await _handler.Handle(new UpdateBookCommand(book.Id, updateDto, UserId), CancellationToken.None);
+
+        result.Valid.ShouldBeFalse();
+        result.Messages.ShouldContain("O subtítulo deve ter no máximo 200 caracteres.");
+    }
 }

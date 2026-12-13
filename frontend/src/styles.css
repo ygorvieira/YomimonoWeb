@@ -107,6 +107,9 @@ th, td { text-align: left; padding: 10px; border-bottom: 1px solid #ddd; }
 th { background: #f8f9fa; }
 
 .title-cell { display: flex; align-items: center; gap: 10px; }
+.title-text { display: flex; flex-direction: column; }
+.title-text .book-volume { color: #7f8c8d; font-size: 0.9em; }
+.title-text .book-subtitle { color: #7f8c8d; }
 .cover-thumb { width: 40px; height: 60px; flex-shrink: 0; object-fit: cover; border-radius: 3px; background: #ecf0f1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
 
 .loading, .empty { padding: 20px; text-align: center; color: #7f8c8d; }
@@ -122,6 +125,7 @@ th { background: #f8f9fa; }
 .book-form textarea { resize: vertical; }
 
 .detail-card p { margin: 8px 0; }
+.detail-card .book-subtitle { margin-top: -4px; color: #7f8c8d; font-size: 1.1em; font-style: italic; }
 .actions { margin-top: 20px; }
 
 .auth-link { margin-top: 16px; text-align: center; }

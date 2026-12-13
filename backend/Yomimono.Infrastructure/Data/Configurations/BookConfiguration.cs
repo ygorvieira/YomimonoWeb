@@ -16,6 +16,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsRequired()
             .HasMaxLength(200);
 
+        builder.Property(b => b.Subtitle)
+            .HasMaxLength(200);
+
         builder.Property(b => b.Publisher)
             .IsRequired()
             .HasMaxLength(150);

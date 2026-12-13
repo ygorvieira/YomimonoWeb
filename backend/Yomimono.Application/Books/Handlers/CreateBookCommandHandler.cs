@@ -52,7 +52,8 @@ public class CreateBookCommandHandler(
             request.Book.ReadingStatus, request.Book.IsLiked,
             organizerIds,
             request.Book.IsTradePaperback, request.Book.Editions?.Select(e => (e.Name, e.Number)).ToArray(),
-            request.Book.IsDigital
+            request.Book.IsDigital,
+            request.Book.Subtitle, request.Book.Volume
         );
 
         if (error is not null)
@@ -76,7 +77,8 @@ public class CreateBookCommandHandler(
             book.Description, book.PageCount, book.CoverUrl,
             book.ReadingStatus, book.IsLiked, book.ReReadCount,
             book.IsTradePaperback, book.BookEditions.Where(e => e.DeletedAt == null).Select(e => new BookEditionDto(e.Name, e.Number, e.Id)).ToArray(), book.IsDigital,
-            book.CreatedAt, book.UpdatedAt
+            book.CreatedAt, book.UpdatedAt,
+            book.Subtitle, book.Volume
         );
     }
 }

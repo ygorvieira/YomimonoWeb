@@ -60,4 +60,49 @@ describe('BookDetailComponent', () => {
     fixture.detectChanges();
     expect(component.errorMessage).toBe('Livro não encontrado.');
   });
+
+  it('should show subtitle and volume when present', () => {
+    bookService.getById.and.returnValue(of({
+      valid: true,
+      data: {
+        id: '1', title: 'Berserk', subtitle: 'O Guerreiro Negro', volume: 1,
+        authorIds: ['a1'], authorNames: ['Kentaro Miura'],
+        organizerIds: [], organizerNames: [],
+        publicationYear: 1990, publisher: 'Panini',
+        genreIds: ['g1'], genreNames: ['Mangá'], pageCount: 220,
+        description: null, coverUrl: null, readingStatus: null, isLiked: false,
+        isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+      },
+      messages: [],
+      statusCode: 200
+    }));
+
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('.book-subtitle')?.textContent?.trim()).toBe('O Guerreiro Negro');
+    expect(el.querySelector('.book-volume')?.textContent).toContain('Volume: 1');
+  });
+
+  it('should hide subtitle and volume when absent', () => {
+    bookService.getById.and.returnValue(of({
+      valid: true,
+      data: {
+        id: '1', title: 'Dom Casmurro', authorIds: ['a1'], authorNames: ['Machado de Assis'],
+        organizerIds: [], organizerNames: [],
+        publicationYear: 1899, publisher: 'Garnier',
+        genreIds: ['g1'], genreNames: ['Romance'], pageCount: 256,
+        description: null, coverUrl: null, readingStatus: null, isLiked: false,
+        isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+      },
+      messages: [],
+      statusCode: 200
+    }));
+
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('.book-subtitle')).toBeNull();
+    expect(el.querySelector('.book-volume')).toBeNull();
+  });
 });

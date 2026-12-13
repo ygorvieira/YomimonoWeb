@@ -6,6 +6,8 @@ public class Book : BaseEntity
 {
     public Guid? UserId { get; private set; }
     public string Title { get; private set; } = null!;
+    public string? Subtitle { get; private set; }
+    public int? Volume { get; private set; }
     public int PublicationYear { get; private set; }
     public string Publisher { get; private set; } = null!;
     public string? Description { get; private set; }
@@ -30,7 +32,8 @@ public class Book : BaseEntity
         string? readingStatus = null, bool isLiked = false,
         IEnumerable<Guid>? organizerIds = null,
         bool isTradePaperback = false, IEnumerable<(string Name, int Number)>? editions = null,
-        bool isDigital = false)
+        bool isDigital = false,
+        string? subtitle = null, int? volume = null)
     {
         if (userId == Guid.Empty)
             return (null, "O livro deve pertencer a um usuário.");
@@ -44,6 +47,10 @@ public class Book : BaseEntity
             return (null, "É necessário selecionar pelo menos um gênero.");
         if (title.Length > 200)
             return (null, "O título deve ter no máximo 200 caracteres.");
+        if (subtitle is not null && subtitle.Trim().Length > 200)
+            return (null, "O subtítulo deve ter no máximo 200 caracteres.");
+        if (volume is <= 0)
+            return (null, "O volume deve ser maior que zero.");
         if (publisher.Length > 150)
             return (null, "A editora deve ter no máximo 150 caracteres.");
         if (readingStatus is not null && readingStatus.Length > 20)
@@ -68,6 +75,8 @@ public class Book : BaseEntity
             Id = Guid.NewGuid(),
             UserId = userId,
             Title = title,
+            Subtitle = string.IsNullOrWhiteSpace(subtitle) ? null : subtitle.Trim(),
+            Volume = volume,
             PublicationYear = publicationYear,
             Publisher = publisher,
             Description = description,
@@ -109,13 +118,30 @@ public class Book : BaseEntity
         string? readingStatus, bool? isLiked,
         IEnumerable<Guid>? organizerIds = null,
         bool? isTradePaperback = null, IEnumerable<(string Name, int Number, Guid? Id)>? editions = null,
-        bool? isDigital = null)
+        bool? isDigital = null,
+        string? subtitle = null, int? volume = null)
     {
         if (title is not null)
         {
             if (title.Length > 200)
                 return "O título deve ter no máximo 200 caracteres.";
             Title = title;
+        }
+
+        // null mantém o valor atual; "" remove o subtítulo e 0 remove o volume (spec 009).
+        if (subtitle is not null)
+        {
+            var trimmed = subtitle.Trim();
+            if (trimmed.Length > 200)
+                return "O subtítulo deve ter no máximo 200 caracteres.";
+            Subtitle = trimmed.Length == 0 ? null : trimmed;
+        }
+
+        if (volume.HasValue)
+        {
+            if (volume.Value < 0)
+                return "O volume deve ser maior que zero.";
+            Volume = volume.Value == 0 ? null : volume.Value;
         }
 
         if (publisher is not null)

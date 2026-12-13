@@ -48,7 +48,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let book of books">
-        <td><div class="title-cell"><app-cover-thumb [url]="book.coverUrl" [alt]="'Capa de ' + book.title" /><span>{{ book.title }}</span></div></td>
+        <td><div class="title-cell"><app-cover-thumb [url]="book.coverUrl" [alt]="'Capa de ' + book.title" /><div class="title-text"><span>{{ book.title }}<span *ngIf="book.volume" class="book-volume"> Vol. {{ book.volume }}</span></span><small *ngIf="book.subtitle" class="book-subtitle">{{ book.subtitle }}</small></div></div></td>
         <td>{{ book.authorNames?.join(', ') }}</td>
         <td>{{ book.organizerNames?.join(', ') }}</td>
         <td>{{ book.genreNames?.join(', ') }}</td>

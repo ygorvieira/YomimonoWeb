@@ -30,6 +30,8 @@ export class BookFormComponent implements OnInit {
 
   model: CreateBookDto = {
     title: '',
+    subtitle: null,
+    volume: null,
     authorIds: [],
     publicationYear: new Date().getFullYear(),
     publisher: '',
@@ -87,6 +89,8 @@ export class BookFormComponent implements OnInit {
           const book = result.data;
           this.model = {
             title: book.title,
+            subtitle: book.subtitle ?? null,
+            volume: book.volume ?? null,
             authorIds: book.authorIds,
             publicationYear: book.publicationYear,
             publisher: book.publisher,
@@ -268,7 +272,12 @@ export class BookFormComponent implements OnInit {
     if (payload.organizerIds && payload.organizerIds.length === 0) payload.organizerIds = null;
 
     if (this.isEditMode && this.bookId) {
-      const dto: UpdateBookDto = payload;
+      // Na edição, null mantém o valor atual: "" e 0 removem subtítulo e volume (spec 009).
+      const dto: UpdateBookDto = {
+        ...payload,
+        subtitle: payload.subtitle?.trim() ?? '',
+        volume: payload.volume || 0
+      };
       this.bookService.update(this.bookId, dto).subscribe({
         next: (result) => {
           if (result.valid) {
@@ -285,6 +294,8 @@ export class BookFormComponent implements OnInit {
         }
       });
     } else {
+      payload.subtitle = payload.subtitle?.trim() || null;
+      payload.volume = payload.volume || null;
       this.bookService.create(payload).subscribe({
         next: (result) => {
           if (result.valid) {

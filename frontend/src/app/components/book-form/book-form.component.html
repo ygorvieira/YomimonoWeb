@@ -14,6 +14,16 @@
     </div>
 
     <div class="form-group">
+      <label for="subtitle">Subtítulo</label>
+      <input id="subtitle" name="subtitle" [(ngModel)]="model.subtitle" maxlength="200" />
+    </div>
+
+    <div class="form-group">
+      <label for="volume">Volume</label>
+      <input id="volume" name="volume" type="number" min="1" [(ngModel)]="model.volume" />
+    </div>
+
+    <div class="form-group">
       <label>Autor(es) *</label>
       <div class="author-tags" *ngIf="model.authorIds.length > 0">
         <span class="author-tag" *ngFor="let author of selectedAuthors">

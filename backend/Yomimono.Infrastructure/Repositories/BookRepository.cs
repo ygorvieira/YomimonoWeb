@@ -26,6 +26,8 @@ public class BookRepository(AppDbContext context) : IBookRepository
 
         var items = await query
             .OrderBy(b => b.Title)
+            .ThenBy(b => b.Volume != null)
+            .ThenBy(b => b.Volume)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -114,7 +116,8 @@ public class BookRepository(AppDbContext context) : IBookRepository
             query = query.Where(b => b.ReadingStatus == readingStatus);
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
-            query = query.Where(b => b.Title.Contains(searchTerm));
+            query = query.Where(b => b.Title.Contains(searchTerm)
+                || (b.Subtitle != null && b.Subtitle.Contains(searchTerm)));
 
         return query;
     }
