@@ -8,6 +8,8 @@ export interface BookEditionDto {
 export interface Book {
   id: string;
   title: string;
+  subtitle?: string | null;
+  volume?: number | null;
   authorIds: string[];
   authorNames: string[];
   organizerIds: string[];
@@ -31,6 +33,8 @@ export interface Book {
 
 export interface CreateBookDto {
   title: string;
+  subtitle?: string | null;
+  volume?: number | null;
   authorIds: string[];
   publicationYear: number;
   publisher: string;
@@ -48,6 +52,8 @@ export interface CreateBookDto {
 
 export interface UpdateBookDto {
   title?: string | null;
+  subtitle?: string | null;
+  volume?: number | null;
   authorIds?: string[] | null;
   publicationYear?: number | null;
   publisher?: string | null;

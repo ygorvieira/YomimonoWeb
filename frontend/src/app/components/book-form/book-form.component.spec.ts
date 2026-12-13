@@ -16,7 +16,7 @@ describe('BookFormComponent', () => {
   let authService: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
-    const bookSpy = jasmine.createSpyObj('BookService', ['create', 'getById']);
+    const bookSpy = jasmine.createSpyObj('BookService', ['create', 'getById', 'update']);
     const authorSpy = jasmine.createSpyObj('AuthorService', ['getAll', 'create']);
     const genreSpy = jasmine.createSpyObj('GenreService', ['getAll']);
     authService = jasmine.createSpyObj('AuthService', ['isAdmin']);
@@ -129,5 +129,81 @@ describe('BookFormComponent', () => {
     component.addNewAuthor();
     const authorSpy = TestBed.inject(AuthorService) as jasmine.SpyObj<AuthorService>;
     expect(authorSpy.create).not.toHaveBeenCalled();
+  });
+
+  describe('subtítulo e volume', () => {
+    const savedBook = {
+      id: '1', title: 'Berserk', subtitle: 'O Guerreiro Negro', volume: 3,
+      authorIds: ['a1'], authorNames: ['Kentaro Miura'],
+      organizerIds: [], organizerNames: [],
+      publicationYear: 1990, publisher: 'Panini',
+      genreIds: ['g1'], genreNames: ['Mangá'], pageCount: 220,
+      description: null, coverUrl: null, readingStatus: null, isLiked: false,
+      isTradePaperback: false, editions: [], isDigital: false, reReadCount: 0, createdAt: '', updatedAt: ''
+    };
+    const ok = (data: any) => of({ valid: true, data, messages: [], statusCode: 200 });
+
+    it('should render subtitle and volume fields right after the title', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const el: HTMLElement = fixture.nativeElement;
+      const ids = Array.from(el.querySelectorAll('form input[id]')).map(i => i.id);
+      expect(ids.slice(0, 3)).toEqual(['title', 'subtitle', 'volume']);
+
+      const volume = el.querySelector('#volume') as HTMLInputElement;
+      expect(volume.type).toBe('number');
+      expect(volume.getAttribute('min')).toBe('1');
+      expect(el.querySelector('label[for="subtitle"]')?.textContent).toContain('Subtítulo');
+      expect(el.querySelector('label[for="volume"]')?.textContent).toContain('Volume');
+    });
+
+    it('should send subtitle and volume on create', () => {
+      bookService.create.and.returnValue(ok(savedBook));
+      component.model.subtitle = 'O Guerreiro Negro';
+      component.model.volume = 3;
+
+      component.onSubmit();
+
+      const payload = bookService.create.calls.mostRecent().args[0];
+      expect(payload.subtitle).toBe('O Guerreiro Negro');
+      expect(payload.volume).toBe(3);
+    });
+
+    it('should send null subtitle and volume on create when left blank', () => {
+      bookService.create.and.returnValue(ok(savedBook));
+      component.model.subtitle = '  ';
+      component.model.volume = null;
+
+      component.onSubmit();
+
+      const payload = bookService.create.calls.mostRecent().args[0];
+      expect(payload.subtitle).toBeNull();
+      expect(payload.volume).toBeNull();
+    });
+
+    it('should load subtitle and volume when editing', () => {
+      bookService.getById.and.returnValue(ok(savedBook));
+
+      component.loadBook('1');
+
+      expect(component.model.subtitle).toBe('O Guerreiro Negro');
+      expect(component.model.volume).toBe(3);
+    });
+
+    it('should send empty subtitle and volume 0 to clear them when editing', () => {
+      bookService.getById.and.returnValue(ok(savedBook));
+      bookService.update.and.returnValue(ok({ ...savedBook, subtitle: null, volume: null }));
+      component.isEditMode = true;
+      component.bookId = '1';
+      component.loadBook('1');
+
+      component.model.subtitle = '';
+      component.model.volume = null;
+      component.onSubmit();
+
+      const dto = bookService.update.calls.mostRecent().args[1];
+      expect(dto.subtitle).toBe('');
+      expect(dto.volume).toBe(0);
+    });
   });
 });

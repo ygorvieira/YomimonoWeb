@@ -6,6 +6,8 @@
 
   <div *ngIf="book" class="detail-card">
     <h2>{{ book.title }}</h2>
+    <p *ngIf="book.subtitle" class="book-subtitle">{{ book.subtitle }}</p>
+    <p *ngIf="book.volume" class="book-volume"><strong>Volume:</strong> {{ book.volume }}</p>
     <p *ngIf="book.authorNames?.length"><strong>Autor(es):</strong> {{ book.authorNames?.join(', ') }}</p>
     <p *ngIf="book.organizerNames?.length"><strong>Organizador(es):</strong> {{ book.organizerNames?.join(', ') }}</p>
     <p><strong>Editora:</strong> {{ book.publisher }}</p>
